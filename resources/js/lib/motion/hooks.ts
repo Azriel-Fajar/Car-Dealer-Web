@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { gsap, prefersReducedMotion, ScrollTrigger } from './core';
 import { getLenis, startLenis, stopLenis } from './lenis';
 import { revealClip, revealFadeUp } from './reveal';
+import { isHistoryPopState, shouldResetScroll } from './scroll-reset';
 
 /** Smooth scrolling for the public site. Only PublicLayout calls this. */
 export function useLenis(): void {
@@ -10,14 +11,53 @@ export function useLenis(): void {
         startLenis();
 
         let frame = 0;
-        const unsubscribe = router.on('navigate', () => {
-            getLenis()?.scrollTo(0, { immediate: true, force: true });
+        let previous = new URL(window.location.href);
+        let isHistory = false;
+        let isPartial = false;
+        let preserveScroll = false;
+
+        const onPopState = () => {
+            isHistory = isHistoryPopState(
+                previous,
+                new URL(window.location.href),
+            );
+        };
+        window.addEventListener('popstate', onPopState);
+
+        const offStart = router.on('start', (event) => {
+            isHistory = false;
+            const {
+                only,
+                except,
+                preserveScroll: preserve,
+            } = event.detail.visit;
+            isPartial = only.length > 0 || except.length > 0;
+            preserveScroll = preserve === true;
+        });
+
+        const offNavigate = router.on('navigate', () => {
+            const next = new URL(window.location.href);
+
+            if (
+                shouldResetScroll(previous, next, {
+                    preserveScroll,
+                    isHistory,
+                    isPartial,
+                })
+            ) {
+                getLenis()?.scrollTo(0, { immediate: true, force: true });
+            }
+
+            previous = next;
+            isHistory = false;
             cancelAnimationFrame(frame);
             frame = requestAnimationFrame(() => ScrollTrigger.refresh());
         });
 
         return () => {
-            unsubscribe();
+            window.removeEventListener('popstate', onPopState);
+            offStart();
+            offNavigate();
             cancelAnimationFrame(frame);
             stopLenis();
         };

@@ -342,6 +342,68 @@ class CarMediaTest extends TestCase
         $this->assertTrue($second->refresh()->is_cover);
     }
 
+    /**
+     * @return array{0: CarImage, 1: CarImage}
+     */
+    private function carWithHotspots(): array
+    {
+        $this->car->update(['hotspots' => [
+            ['x' => 10.0, 'y' => 20.0, 'title' => 'A', 'description' => 'Satu'],
+            ['x' => 50.0, 'y' => 60.0, 'title' => 'B', 'description' => 'Dua'],
+        ]]);
+
+        return [
+            CarImage::factory()->cover()->create(['car_id' => $this->car->id, 'sort_order' => 0]),
+            CarImage::factory()->create(['car_id' => $this->car->id, 'sort_order' => 1]),
+        ];
+    }
+
+    public function test_setting_a_new_cover_clears_hotspots(): void
+    {
+        [, $other] = $this->carWithHotspots();
+
+        $this->actingAs($this->admin)
+            ->patch(route('dashboard.cars.images.cover', [$this->car, $other]))
+            ->assertRedirect($this->editUrl('images'))
+            ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Cover diperbarui. Hotspot dihapus karena foto cover berubah.']);
+
+        $this->assertNull($this->car->refresh()->hotspots);
+    }
+
+    public function test_setting_the_current_cover_again_keeps_hotspots(): void
+    {
+        [$cover] = $this->carWithHotspots();
+
+        $this->actingAs($this->admin)
+            ->patch(route('dashboard.cars.images.cover', [$this->car, $cover]))
+            ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Cover diperbarui.']);
+
+        $this->assertCount(2, $this->car->refresh()->hotspots ?? []);
+    }
+
+    public function test_deleting_the_cover_clears_hotspots(): void
+    {
+        [$cover] = $this->carWithHotspots();
+
+        $this->actingAs($this->admin)
+            ->delete(route('dashboard.cars.images.destroy', [$this->car, $cover]))
+            ->assertRedirect($this->editUrl('images'))
+            ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Foto dihapus. Hotspot dihapus karena foto cover berubah.']);
+
+        $this->assertNull($this->car->refresh()->hotspots);
+    }
+
+    public function test_deleting_a_non_cover_image_keeps_hotspots(): void
+    {
+        [, $other] = $this->carWithHotspots();
+
+        $this->actingAs($this->admin)
+            ->delete(route('dashboard.cars.images.destroy', [$this->car, $other]))
+            ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Foto dihapus.']);
+
+        $this->assertCount(2, $this->car->refresh()->hotspots ?? []);
+    }
+
     public function test_reorder_saves_order_and_rejects_wrong_id_set(): void
     {
         $a = CarImage::factory()->cover()->create(['car_id' => $this->car->id, 'sort_order' => 0]);

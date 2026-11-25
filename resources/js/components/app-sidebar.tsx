@@ -1,4 +1,4 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import {
     CarFront,
     ExternalLink,
@@ -30,6 +30,7 @@ import { index as categoriesIndex } from '@/routes/dashboard/categories';
 import { index as showroomsIndex } from '@/routes/dashboard/showrooms';
 import { index as usersIndex } from '@/routes/dashboard/users';
 import type { NavItem } from '@/types';
+import { useAuthUser } from '@/hooks/use-auth-user';
 
 const mainNavItems: DashboardNavItem[] = [
     {
@@ -82,9 +83,9 @@ const footerNavItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
-    const { auth } = usePage().props;
-    const navItems = navItemsFor(auth.user.role, mainNavItems);
-    const masterDataItems = navItemsFor(auth.user.role, masterDataNavItems);
+    const role = useAuthUser()?.role ?? 'customer';
+    const navItems = navItemsFor(role, mainNavItems);
+    const masterDataItems = navItemsFor(role, masterDataNavItems);
 
     return (
         <Sidebar collapsible="icon" variant="inset">

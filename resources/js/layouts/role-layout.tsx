@@ -1,16 +1,16 @@
-import { usePage } from '@inertiajs/react';
 import AccountLayout from '@/layouts/account-layout';
 import DashboardLayout from '@/layouts/dashboard-layout';
 import { isStaff } from '@/lib/roles';
 import type { BreadcrumbItem } from '@/types';
+import { useAuthUser } from '@/hooks/use-auth-user';
 
 export default function RoleLayout(props: {
     breadcrumbs?: BreadcrumbItem[];
     children: React.ReactNode;
 }) {
-    const { auth } = usePage().props;
+    const user = useAuthUser();
 
-    return isStaff(auth.user.role) ? (
+    return user && isStaff(user.role) ? (
         <DashboardLayout {...props} />
     ) : (
         <AccountLayout {...props} />

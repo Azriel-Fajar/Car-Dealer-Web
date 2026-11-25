@@ -1,4 +1,4 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import type { PropsWithChildren } from 'react';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,7 @@ import { edit as editAppearance } from '@/routes/appearance';
 import { edit } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
 import type { NavItem } from '@/types';
+import { useAuthUser } from '@/hooks/use-auth-user';
 
 const accountNavItems: NavItem[] = [
     {
@@ -33,11 +34,12 @@ const staffNavItems: NavItem[] = [
 ];
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
-    const { auth } = usePage().props;
+    const user = useAuthUser();
     const { isCurrentOrParentUrl } = useCurrentUrl();
-    const sidebarNavItems = isStaff(auth.user.role)
-        ? [...accountNavItems, ...staffNavItems]
-        : accountNavItems;
+    const sidebarNavItems =
+        user && isStaff(user.role)
+            ? [...accountNavItems, ...staffNavItems]
+            : accountNavItems;
 
     return (
         <div className="px-4 py-6">

@@ -1,9 +1,10 @@
-import { Head, usePage } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { BarChart3, Receipt } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { roleLabels } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes';
+import { useAuthUser } from '@/hooks/use-auth-user';
 
 const kpis: { label: string; accent?: boolean }[] = [
     { label: 'Revenue booking · bulan ini', accent: true },
@@ -95,8 +96,8 @@ function Panel({
 }
 
 export default function Dashboard() {
-    const { auth } = usePage().props;
-    const firstName = auth.user.name.split(' ')[0];
+    const user = useAuthUser();
+    const firstName = user?.name.split(' ')[0] ?? '';
 
     return (
         <>
@@ -107,7 +108,7 @@ export default function Dashboard() {
                         Selamat datang, {firstName}
                     </h1>
                     <span className="rounded-full border border-border bg-card px-3 py-1 label-spec text-muted-foreground">
-                        {roleLabels[auth.user.role]}
+                        {user ? roleLabels[user.role] : ''}
                     </span>
                 </header>
 

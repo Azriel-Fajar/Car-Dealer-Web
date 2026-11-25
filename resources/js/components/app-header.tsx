@@ -69,7 +69,10 @@ const activeItemStyles =
 export function AppHeader({ breadcrumbs = [] }: Props) {
     const page = usePage();
     const { auth } = page.props;
-    const mainNavItems = navItemsFor(auth.user.role, allNavItems);
+    const mainNavItems = navItemsFor(
+        auth.user?.role ?? 'customer',
+        allNavItems,
+    );
     const getInitials = useInitials();
     const { isCurrentUrl, whenCurrentUrl } = useCurrentUrl();
 

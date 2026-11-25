@@ -160,4 +160,15 @@ class Car extends Model
     {
         return $query->where('status', CarStatus::Published);
     }
+
+    /**
+     * Published or sold out: what detail and compare pages may show.
+     *
+     * @param  Builder<Car>  $query
+     * @return Builder<Car>
+     */
+    public function scopeVisible(Builder $query): Builder
+    {
+        return $query->whereIn('status', [CarStatus::Published, CarStatus::SoldOut]);
+    }
 }

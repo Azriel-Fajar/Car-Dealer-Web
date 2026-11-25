@@ -1,8 +1,9 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, CalendarClock, Receipt } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { home } from '@/routes';
+import { useAuthUser } from '@/hooks/use-auth-user';
 
 function AccountCard({
     label,
@@ -30,8 +31,7 @@ function AccountCard({
 }
 
 export default function AccountIndex() {
-    const { auth } = usePage().props;
-    const firstName = auth.user.name.split(' ')[0];
+    const firstName = useAuthUser()?.name.split(' ')[0] ?? '';
 
     return (
         <>
