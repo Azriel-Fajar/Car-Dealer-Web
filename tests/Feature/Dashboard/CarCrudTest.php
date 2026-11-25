@@ -314,6 +314,18 @@ class CarCrudTest extends TestCase
         $this->assertSame(CarStatus::Published, $car->refresh()->status);
     }
 
+    public function test_published_car_without_image_and_color_can_still_be_edited(): void
+    {
+        $car = Car::factory()->create(['brand_id' => $this->brand->id, 'status' => CarStatus::Published]);
+
+        $this->actingAs($this->admin)
+            ->put(route('dashboard.cars.update', $car), $this->payloadFor($car, ['base_price' => 750000000]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(750000000, $car->refresh()->base_price);
+        $this->assertSame(CarStatus::Published, $car->status);
+    }
+
     public function test_destroy_soft_deletes_and_restore_brings_back(): void
     {
         $car = Car::factory()->create();

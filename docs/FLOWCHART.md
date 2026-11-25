@@ -457,7 +457,7 @@ flowchart LR
     end
 
     subgraph laravel["Laravel 13"]
-        routes["Routes (routes/web.php)"]
+        routes["Routes (routes/web.php, routes/dashboard.php)"]
         mw["Middleware: role, EnsureUserIsActive, SecurityHeaders"]
         controllers["Controllers dan Fortify"]
         services["Services dan Policies (rencana, Fase 4 dst)"]

@@ -71,7 +71,8 @@ class CarRequest extends FormRequest
 
                 $car = $this->car();
 
-                if ($car !== null && $this->input('status') === CarStatus::Published->value
+                if ($car !== null && $car->status !== CarStatus::Published
+                    && $this->input('status') === CarStatus::Published->value
                     && (! $car->images()->exists() || ! $car->colors()->exists())) {
                     $validator->errors()->add('status', 'Tambahkan minimal 1 foto dan 1 warna sebelum menayangkan mobil.');
                 }
