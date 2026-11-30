@@ -13,6 +13,7 @@ use App\Models\Configuration;
 use App\Models\Order;
 use App\Models\Showroom;
 use App\Models\User;
+use App\Notifications\OrderPlaced;
 use App\Services\OrderPlacementService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
@@ -111,6 +112,7 @@ class CheckoutController extends Controller
         }
 
         $request->session()->forget(self::SESSION_KEY);
+        $user->notify(new OrderPlaced($order));
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Pesanan dibuat. Silakan lakukan pembayaran booking fee.']);
 
         return $this->toOrder($order);

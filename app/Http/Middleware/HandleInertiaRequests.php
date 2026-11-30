@@ -2,7 +2,14 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\InquiryStatus;
+use App\Enums\PaymentStatus;
+use App\Enums\PaymentType;
 use App\Enums\Role;
+use App\Enums\TestDriveStatus;
+use App\Models\Inquiry;
+use App\Models\Payment;
+use App\Models\TestDrive;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -43,7 +50,26 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
                 'wishlist' => fn () => $this->wishlistIds($request),
             ],
+            'dashboard' => fn () => $this->dashboardCounts($request),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+        ];
+    }
+
+    /**
+     * Sidebar badges for staff; null for everyone else.
+     *
+     * @return array{pending_payments: int, new_inquiries: int, requested_test_drives: int}|null
+     */
+    private function dashboardCounts(Request $request): ?array
+    {
+        if (! $request->user()?->isStaff()) {
+            return null;
+        }
+
+        return [
+            'pending_payments' => Payment::query()->where('type', PaymentType::BookingFee)->where('status', PaymentStatus::Submitted)->count(),
+            'new_inquiries' => Inquiry::query()->where('status', InquiryStatus::New)->count(),
+            'requested_test_drives' => TestDrive::query()->where('status', TestDriveStatus::Requested)->count(),
         ];
     }
 

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Account\AccountController;
+use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\PaymentProofController;
 use App\Http\Controllers\Public\CarCatalogController;
 use App\Http\Controllers\Public\CarDetailController;
@@ -29,7 +30,7 @@ Route::get('/account', [AccountController::class, 'index'])->middleware(['auth',
 
 Route::get('/payments/{payment}/proof', PaymentProofController::class)->middleware('auth')->name('payments.proof');
 
-Route::inertia('/dashboard', 'dashboard/index')->middleware(['auth', 'role:admin,sales'])->name('dashboard');
+Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'role:admin,sales'])->name('dashboard');
 
 require __DIR__.'/account.php';
 require __DIR__.'/dashboard.php';

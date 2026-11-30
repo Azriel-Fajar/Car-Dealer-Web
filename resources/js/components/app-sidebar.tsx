@@ -1,11 +1,17 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import {
+    BarChart3,
+    CalendarClock,
     CarFront,
     ExternalLink,
     Layers,
     LayoutGrid,
+    Mail,
+    Receipt,
+    ShieldCheck,
     Store,
     Tags,
+    UserRound,
     Users,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
@@ -27,19 +33,17 @@ import { dashboard, home } from '@/routes';
 import { index as brandsIndex } from '@/routes/dashboard/brands';
 import { index as carsIndex } from '@/routes/dashboard/cars';
 import { index as categoriesIndex } from '@/routes/dashboard/categories';
+import { index as customersIndex } from '@/routes/dashboard/customers';
+import { index as inquiriesIndex } from '@/routes/dashboard/inquiries';
+import { index as ordersIndex } from '@/routes/dashboard/orders';
+import { index as paymentsIndex } from '@/routes/dashboard/payments';
+import { index as reportsIndex } from '@/routes/dashboard/reports';
 import { index as showroomsIndex } from '@/routes/dashboard/showrooms';
+import { index as testDrivesIndex } from '@/routes/dashboard/test-drives';
 import { index as usersIndex } from '@/routes/dashboard/users';
 import type { NavItem } from '@/types';
+import type { DashboardCounts } from '@/types/staff';
 import { useAuthUser } from '@/hooks/use-auth-user';
-
-const mainNavItems: DashboardNavItem[] = [
-    {
-        title: 'Ringkasan',
-        href: dashboard(),
-        icon: LayoutGrid,
-        roles: ['admin', 'sales'],
-    },
-];
 
 const masterDataNavItems: DashboardNavItem[] = [
     {
@@ -72,6 +76,12 @@ const masterDataNavItems: DashboardNavItem[] = [
         icon: Users,
         roles: ['admin'],
     },
+    {
+        title: 'Laporan',
+        href: reportsIndex(),
+        icon: BarChart3,
+        roles: ['admin'],
+    },
 ];
 
 const footerNavItems: NavItem[] = [
@@ -84,7 +94,51 @@ const footerNavItems: NavItem[] = [
 
 export function AppSidebar() {
     const role = useAuthUser()?.role ?? 'customer';
-    const navItems = navItemsFor(role, mainNavItems);
+    const counts = usePage().props.dashboard as DashboardCounts | null;
+
+    const operationsNavItems: DashboardNavItem[] = [
+        {
+            title: 'Ringkasan',
+            href: dashboard(),
+            icon: LayoutGrid,
+            roles: ['admin', 'sales'],
+        },
+        {
+            title: 'Verifikasi Pembayaran',
+            href: paymentsIndex(),
+            icon: ShieldCheck,
+            roles: ['admin', 'sales'],
+            badge: counts?.pending_payments,
+        },
+        {
+            title: 'Pesanan',
+            href: ordersIndex(),
+            icon: Receipt,
+            roles: ['admin', 'sales'],
+        },
+        {
+            title: 'Test Drive',
+            href: testDrivesIndex(),
+            icon: CalendarClock,
+            roles: ['admin', 'sales'],
+            badge: counts?.requested_test_drives,
+        },
+        {
+            title: 'Pesan Masuk',
+            href: inquiriesIndex(),
+            icon: Mail,
+            roles: ['admin', 'sales'],
+            badge: counts?.new_inquiries,
+        },
+        {
+            title: 'Pelanggan',
+            href: customersIndex(),
+            icon: UserRound,
+            roles: ['admin', 'sales'],
+        },
+    ];
+
+    const navItems = navItemsFor(role, operationsNavItems);
     const masterDataItems = navItemsFor(role, masterDataNavItems);
 
     return (
@@ -102,9 +156,9 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={navItems} />
+                <NavMain items={navItems} label="Operasional" />
                 {masterDataItems.length > 0 && (
-                    <NavMain items={masterDataItems} label="Master Data" />
+                    <NavMain items={masterDataItems} label="Admin" />
                 )}
             </SidebarContent>
 

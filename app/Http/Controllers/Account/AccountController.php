@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Account;
 use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\OrderSummaryResource;
+use App\Http\Resources\TestDriveResource;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\User;
@@ -40,6 +41,12 @@ class AccountController extends Controller
         return Inertia::render('account/index', [
             'active_orders' => $activeOrders,
             'wishlist_count' => $user->wishlistCars()->visible()->count(),
+            'next_test_drive' => ($drive = $user->testDrives()
+                ->with(['user', 'car.brand', 'showroom', 'sales'])
+                ->active()
+                ->where('scheduled_at', '>=', now())
+                ->orderBy('scheduled_at')
+                ->first()) === null ? null : (new TestDriveResource($drive))->resolve($request),
         ]);
     }
 }

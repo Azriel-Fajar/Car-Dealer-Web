@@ -10,6 +10,10 @@ return [
         ['bank' => 'Mandiri', 'account_number' => '1370012345678', 'account_name' => 'PT Pemecut Motors Indonesia'],
         ['bank' => 'BNI', 'account_number' => '0912345678', 'account_name' => 'PT Pemecut Motors Indonesia'],
     ],
+    'test_drive' => [
+        'slots' => ['09:00', '11:00', '13:00', '15:00'],
+        'max_days_ahead' => 30,
+    ],
     'credit' => [
         'flat_interest_rate' => 0.05,
         'down_payment_percents' => [20, 25, 30, 40, 50],

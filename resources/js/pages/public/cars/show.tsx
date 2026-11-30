@@ -22,13 +22,13 @@ import HotspotViewer from '@/components/public/hotspot-viewer';
 import PriceMeter from '@/components/public/price-meter';
 import WishlistButton from '@/components/public/wishlist-button';
 import SectionLabel from '@/components/public/section-label';
+import TestDriveButton from '@/components/public/test-drive-button';
 import { Button } from '@/components/ui/button';
 import { formatRupiah, formatRupiahShort } from '@/lib/format';
 import { prefersReducedMotion } from '@/lib/motion/core';
 import { useReveal } from '@/lib/motion/hooks';
 import { getLenis } from '@/lib/motion/lenis';
 import { cn } from '@/lib/utils';
-import { contact } from '@/routes';
 import cars from '@/routes/cars';
 import type { CarCard as Card, CarDetail } from '@/types/catalog';
 
@@ -49,10 +49,6 @@ const sections = [
 type SectionId = (typeof sections)[number]['id'];
 
 const number = new Intl.NumberFormat('id-ID');
-
-function testDriveHref(car: CarDetail): string {
-    return contact.url({ query: { car: car.slug, service: 'test_drive' } });
-}
 
 function scrollToSection(id: string): void {
     const target = document.getElementById(id);
@@ -158,20 +154,8 @@ export default function CarShow({ car, similar, credit }: Props) {
                                 </p>
                             </div>
                             <div className="flex flex-wrap gap-2 lg:justify-end">
-                                {!soldOut && (
-                                    <Button
-                                        asChild
-                                        size="lg"
-                                        className="rounded-full px-6 font-semibold"
-                                    >
-                                        <Link
-                                            href={testDriveHref(car)}
-                                            data-magnetic
-                                        >
-                                            Jadwalkan Test Drive
-                                            <ArrowUpRight className="size-4" />
-                                        </Link>
-                                    </Button>
+                                {car.status === 'published' && (
+                                    <TestDriveButton car={car} autoOpen />
                                 )}
                                 {car.status === 'published' && (
                                     <Button
@@ -817,16 +801,7 @@ function CtaBand({ car }: { car: CarDetail }) {
                                 </Link>
                             </Button>
                         ) : (
-                            <Button
-                                asChild
-                                size="lg"
-                                className="rounded-full px-6 font-semibold"
-                            >
-                                <Link href={testDriveHref(car)} data-magnetic>
-                                    Jadwalkan Test Drive
-                                    <ArrowUpRight className="size-4" />
-                                </Link>
-                            </Button>
+                            <TestDriveButton car={car} />
                         )}
                     </div>
                 </div>

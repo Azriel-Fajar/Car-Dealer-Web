@@ -85,6 +85,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * @return HasMany<TestDrive, $this>
+     */
+    public function testDrives(): HasMany
+    {
+        return $this->hasMany(TestDrive::class);
+    }
+
+    /**
      * @return BelongsToMany<Car, $this>
      */
     public function wishlistCars(): BelongsToMany

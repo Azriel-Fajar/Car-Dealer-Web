@@ -53,6 +53,10 @@ class AppServiceProvider extends ServiceProvider
             ->by($request->ip())
             ->response($tooMany('Terlalu banyak percobaan. Coba lagi nanti.')));
 
+        RateLimiter::for('test-drives', fn (Request $request) => Limit::perMinute(5)
+            ->by((string) $request->user()->id)
+            ->response($tooMany('Terlalu banyak permintaan test drive. Coba lagi sebentar lagi.')));
+
         RateLimiter::for('payment-proofs', fn (Request $request) => Limit::perMinute(5)
             ->by((string) $request->user()->id)
             ->response($tooMany('Terlalu banyak unggahan. Coba lagi sebentar lagi.')));

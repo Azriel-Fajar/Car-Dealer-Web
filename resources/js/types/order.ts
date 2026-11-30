@@ -34,7 +34,8 @@ export type PaymentRecord = {
     transfer_date: string;
     status: 'submitted' | 'approved' | 'rejected';
     rejection_note: string | null;
-    proof_url: string;
+    type: { value: 'booking_fee' | 'remaining'; label: string };
+    proof_url: string | null;
     created_at: string;
 };
 

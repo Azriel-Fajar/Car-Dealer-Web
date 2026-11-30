@@ -144,15 +144,17 @@ export default function OrderShow({ order, bank_accounts }: Props) {
                                             >
                                                 {paymentLabel[payment.status]}
                                             </span>
-                                            <a
-                                                href={payment.proof_url}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="inline-flex items-center gap-1.5 text-ember hover:underline"
-                                            >
-                                                Lihat bukti
-                                                <ExternalLink className="size-3.5" />
-                                            </a>
+                                            {payment.proof_url && (
+                                                <a
+                                                    href={payment.proof_url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="inline-flex items-center gap-1.5 text-ember hover:underline"
+                                                >
+                                                    Lihat bukti
+                                                    <ExternalLink className="size-3.5" />
+                                                </a>
+                                            )}
                                         </div>
                                     </li>
                                 ))}

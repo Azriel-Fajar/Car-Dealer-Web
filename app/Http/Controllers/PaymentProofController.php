@@ -17,7 +17,7 @@ class PaymentProofController extends Controller
         Gate::authorize('viewProof', $payment);
 
         $disk = Storage::disk('local');
-        abort_unless($disk->exists($payment->proof_path), 404);
+        abort_if($payment->proof_path === null || ! $disk->exists($payment->proof_path), 404);
 
         return $disk->response($payment->proof_path, null, ['X-Content-Type-Options' => 'nosniff']);
     }

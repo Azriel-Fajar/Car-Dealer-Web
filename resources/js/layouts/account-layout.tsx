@@ -6,7 +6,7 @@ import { useCurrentUrl } from '@/hooks/use-current-url';
 import { usePublicSurface } from '@/hooks/use-public-surface';
 import { cn } from '@/lib/utils';
 import { account, logout } from '@/routes';
-import { wishlist } from '@/routes/account';
+import { testDrives, wishlist } from '@/routes/account';
 import { index as ordersIndex } from '@/routes/account/orders';
 import { edit } from '@/routes/profile';
 import type { BreadcrumbItem } from '@/types';
@@ -37,6 +37,11 @@ export default function AccountLayout({
             active: currentUrl.startsWith('/account/orders'),
         },
         {
+            title: 'Test Drive',
+            href: testDrives(),
+            active: currentUrl.startsWith('/account/test-drives'),
+        },
+        {
             title: 'Wishlist',
             href: wishlist(),
             active: currentUrl.startsWith('/account/wishlist'),
@@ -62,7 +67,7 @@ export default function AccountLayout({
                     aria-label="Akun"
                     className="mt-6 border-b border-border md:mt-10"
                 >
-                    <ul className="flex items-center gap-6 md:gap-8">
+                    <ul className="flex items-center gap-6 overflow-x-auto md:gap-8">
                         {items.map((item) => (
                             <li key={item.title}>
                                 <Link

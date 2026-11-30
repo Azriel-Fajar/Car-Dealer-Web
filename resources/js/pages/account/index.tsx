@@ -7,8 +7,9 @@ import { useAuthUser } from '@/hooks/use-auth-user';
 import { formatDateTime, formatRupiah } from '@/lib/format';
 import { home } from '@/routes';
 import { index as ordersIndex, show } from '@/routes/account/orders';
-import { wishlist } from '@/routes/account';
+import { testDrives, wishlist } from '@/routes/account';
 import type { OrderSummary, TimelineEntry } from '@/types/order';
+import type { TestDriveRow } from '@/types/staff';
 
 type ActiveOrder = OrderSummary & { timeline: TimelineEntry[] };
 
@@ -40,9 +41,11 @@ function AccountCard({
 export default function AccountIndex({
     active_orders,
     wishlist_count,
+    next_test_drive,
 }: {
     active_orders: ActiveOrder[];
     wishlist_count: number;
+    next_test_drive: TestDriveRow | null;
 }) {
     const firstName = useAuthUser()?.name.split(' ')[0] ?? '';
 
@@ -153,11 +156,51 @@ export default function AccountIndex({
                             <ArrowRight className="size-3.5" />
                         </Link>
                     </AccountCard>
-                    <AccountCard
-                        label="Test drive terdekat"
-                        icon={CalendarClock}
-                        empty="Belum ada jadwal test drive."
-                    />
+                    {next_test_drive ? (
+                        <AccountCard
+                            label="Test drive terdekat"
+                            icon={CalendarClock}
+                        >
+                            <OrderStatusPill
+                                label={next_test_drive.status.label}
+                                tone={next_test_drive.status.tone}
+                            />
+                            <p className="font-display text-2xl leading-none font-extrabold uppercase">
+                                {next_test_drive.car.name}
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                                <time dateTime={next_test_drive.scheduled_at}>
+                                    {formatDateTime(
+                                        next_test_drive.scheduled_at,
+                                    )}
+                                </time>
+                                {next_test_drive.showroom
+                                    ? ` · ${next_test_drive.showroom.name}`
+                                    : ''}
+                            </p>
+                            <Link
+                                href={testDrives()}
+                                className="inline-flex items-center gap-1.5 text-sm text-ember hover:underline"
+                            >
+                                Semua jadwal
+                                <ArrowRight className="size-3.5" />
+                            </Link>
+                        </AccountCard>
+                    ) : (
+                        <AccountCard
+                            label="Test drive terdekat"
+                            icon={CalendarClock}
+                            empty="Belum ada jadwal test drive."
+                        >
+                            <Link
+                                href={testDrives()}
+                                className="inline-flex items-center gap-1.5 text-sm text-ember hover:underline"
+                            >
+                                Riwayat test drive
+                                <ArrowRight className="size-3.5" />
+                            </Link>
+                        </AccountCard>
+                    )}
                 </div>
             </div>
         </>

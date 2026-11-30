@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\CarCardResource;
 use App\Http\Resources\CarDetailResource;
 use App\Models\Car;
+use App\Models\Showroom;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -27,6 +28,12 @@ class CarDetailController extends Controller
             'similar' => $this->similar($car)
                 ->map(fn (Car $similar) => (new CarCardResource($similar))->resolve($request))
                 ->all(),
+            'test_drive' => [
+                'showrooms' => Showroom::query()->orderBy('city')->orderBy('name')->get(['id', 'name', 'city']),
+                'default_showroom_id' => $car->showroom_id,
+                'slots' => config('dealer.test_drive.slots'),
+                'max_days_ahead' => (int) config('dealer.test_drive.max_days_ahead'),
+            ],
             'credit' => [
                 'rate' => (float) config('dealer.credit.flat_interest_rate'),
                 'down_payment_percents' => config('dealer.credit.down_payment_percents'),

@@ -66,32 +66,37 @@ sequenceDiagram
 
 ## Verifikasi Pembayaran & Proses Order (Sales)
 
+Sudah berjalan (Fase 5). Setiap kotak bertanda ✉ mengirim email ke customer.
+
 ```mermaid
 flowchart TD
-    queue["Antrean Verifikasi Pembayaran di /dashboard"] --> preview["Lihat bukti transfer di modal preview"]
+    queue["Antrean /dashboard/payments (badge di sidebar)"] --> preview["Dialog: lihat bukti transfer (gambar atau PDF)"]
     preview --> decision{"Bukti valid?"}
-    decision -->|ya, approve| booking_paid["Order: booking_paid"]
-    decision -->|tidak, reject + alasan| back_pending["Order kembali ke pending_payment"]
-    back_pending --> customer_upload["Customer upload ulang bukti"]
+    decision -->|ya, approve| booking_paid["Payment approved, order booking_paid, stok -1 ✉"]
+    decision -->|tidak, reject + alasan| back_pending["Payment rejected, order kembali ke pending_payment ✉"]
+    back_pending --> customer_upload["Customer lihat alasan dan upload ulang bukti"]
     customer_upload --> queue
-    booking_paid --> assign["Sales assign order ke diri sendiri"]
-    assign --> processing["Status: processing (verifikasi dokumen atau approval leasing)"]
-    processing --> ready["Status: ready (unit siap)"]
-    ready --> settle["Catat pelunasan secara manual"]
-    settle --> completed["Status: completed"]
+    booking_paid --> assign["Tugaskan ke saya (sales_id)"]
+    assign --> processing["Tandai: Diproses (verifikasi dokumen atau approval leasing) ✉"]
+    processing --> ready["Tandai: Unit Siap ✉"]
+    ready --> settle["Catat pelunasan: payment remaining approved"]
+    settle --> completed["Status: completed ✉"]
+    booking_paid -.->|Batalkan + alasan| cancelled["Status: cancelled, stok +1 ✉"]
+    processing -.->|Batalkan + alasan| cancelled
+    ready -.->|Batalkan + alasan| cancelled
 ```
 
 ## Alur Admin
 
-Bagian master data (Cars, Brands, Categories, Showrooms, Users) sudah berjalan sejak Fase 2; laporan dan kontrol AI Advisor masih rencana.
+Master data sudah berjalan sejak Fase 2, tugas staf dan laporan sejak Fase 5; kontrol AI Advisor masih rencana.
 
 ```mermaid
 flowchart TD
     admin(["Admin login"]) --> dashboard["/dashboard"]
-    dashboard --> staff_tasks["Semua tugas sales: verifikasi, orders, test drive, inquiries (Fase 5)"]
+    dashboard --> staff_tasks["Semua tugas sales: verifikasi, orders, test drive, inquiries, pelanggan"]
     dashboard --> master["Kelola master data (hanya admin)"]
     dashboard --> users["Users dan role"]
-    dashboard --> reports["Laporan (Fase 5)"]
+    dashboard --> reports["Laporan per tahun /dashboard/reports"]
     dashboard --> advisor["Kontrol AI Advisor (Fase 6)"]
     master --> brands["Brands: nama dan logo"]
     master --> categories["Categories"]
@@ -108,9 +113,10 @@ flowchart TD
     trash -->|restore| draft
     users --> create_sales["Buat akun admin, sales, atau customer"]
     users --> deactivate["Nonaktifkan akun (bukan diri sendiri, bukan admin aktif terakhir)"]
-    reports --> sales_chart["Grafik penjualan per bulan"]
-    reports --> revenue["Revenue"]
+    reports --> sales_chart["Grafik nilai penjualan per bulan"]
+    reports --> revenue["Uang masuk (booking fee + pelunasan)"]
     reports --> top_model["Top model"]
+    reports --> status_mix["Jumlah per status order dan test drive"]
     advisor --> kill_switch["Kill switch"]
     advisor --> budget["Budget token harian"]
     advisor --> logs["Log dan statistik"]
@@ -118,21 +124,26 @@ flowchart TD
 
 ## Booking Test Drive
 
+Sudah berjalan (Fase 5).
+
 ```mermaid
 flowchart TD
-    detail["Customer di halaman detail mobil"] --> schedule["Klik Jadwalkan Test Drive"]
+    detail["Detail mobil (published)"] --> schedule["Klik Jadwalkan Test Drive"]
     schedule --> logged_in{"Sudah login?"}
-    logged_in -->|belum| login["Login atau Register lalu kembali"]
-    login --> pick
-    logged_in -->|sudah| pick["Pilih showroom dan slot waktu"]
-    pick --> requested["Status: requested"]
-    requested --> sales_review{"Sales menindaklanjuti"}
-    sales_review -->|konfirmasi| confirmed["Status: confirmed"]
-    sales_review -->|reschedule| pick
-    sales_review -->|batalkan| cancelled["Status: cancelled"]
-    confirmed --> done["Test drive berlangsung"]
-    done --> completed["Status: completed"]
-    confirmed -->|dibatalkan| cancelled
+    logged_in -->|belum| prompt["GET /cars/{slug}/test-drive → login/register"]
+    prompt --> back["Kembali ke detail ?jadwal=1, dialog terbuka"]
+    back --> pick
+    logged_in -->|customer| pick["Dialog: showroom, tanggal besok..+30 hari, jam 09/11/13/15"]
+    pick --> check{"Valid? booking aktif lain untuk mobil ini? slot sudah dipakai?"}
+    check -->|ditolak| pick
+    check -->|ok| requested["Status: requested (tampil di /account/test-drives)"]
+    requested --> sales_review{"Sales di /dashboard/test-drives"}
+    sales_review -->|Konfirmasi ✉| confirmed["Status: confirmed"]
+    sales_review -->|Ubah jadwal ✉| confirmed
+    sales_review -->|Batalkan ✉| cancelled["Status: cancelled"]
+    requested -->|customer batal| cancelled
+    confirmed -->|customer batal sebelum jadwal| cancelled
+    confirmed -->|Tandai selesai| completed["Status: completed"]
 ```
 
 ## State Diagram Status Order
@@ -198,8 +209,9 @@ sequenceDiagram
 ```mermaid
 stateDiagram-v2
     [*] --> submitted : customer upload bukti
-    submitted --> approved : sales approve
+    submitted --> approved : sales approve (booking fee)
     submitted --> rejected : sales reject + alasan
+    [*] --> approved : staf catat pelunasan (type remaining, tanpa bukti)
     approved --> [*]
     rejected --> [*]
 ```
@@ -398,7 +410,6 @@ erDiagram
         string image_path
     }
 
-    %% Direncanakan Fase 4
     configurations {
         bigint id PK
         bigint user_id FK
@@ -407,21 +418,18 @@ erDiagram
         bigint total_price
     }
 
-    %% Direncanakan Fase 4
     configuration_option {
         bigint configuration_id FK
         bigint car_option_id FK
         bigint price
     }
 
-    %% Direncanakan Fase 4
     wishlists {
         bigint id PK
         bigint user_id FK
         bigint car_id FK
     }
 
-    %% Direncanakan Fase 4
     orders {
         bigint id PK
         string code UK
@@ -444,7 +452,6 @@ erDiagram
         text notes
     }
 
-    %% Direncanakan Fase 4
     order_status_histories {
         bigint id PK
         bigint order_id FK
@@ -453,7 +460,6 @@ erDiagram
         bigint changed_by FK
     }
 
-    %% Direncanakan Fase 4
     payments {
         bigint id PK
         bigint order_id FK
@@ -470,7 +476,6 @@ erDiagram
         text rejection_note
     }
 
-    %% Direncanakan Fase 5
     test_drives {
         bigint id PK
         bigint user_id FK

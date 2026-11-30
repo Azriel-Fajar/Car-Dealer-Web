@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\PaymentStatus;
 use App\Enums\PaymentType;
+use Carbon\CarbonInterface;
 use Database\Factories\PaymentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -20,10 +21,10 @@ use Illuminate\Support\Carbon;
  * @property string $sender_name
  * @property string $sender_bank
  * @property Carbon $transfer_date
- * @property string $proof_path
+ * @property string|null $proof_path
  * @property PaymentStatus $status
  * @property int|null $verified_by
- * @property Carbon|null $verified_at
+ * @property CarbonInterface|null $verified_at
  * @property string|null $rejection_note
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
