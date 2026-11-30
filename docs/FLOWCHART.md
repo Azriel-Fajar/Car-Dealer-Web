@@ -1,12 +1,22 @@
 # Flowchart & Diagram — Pemecut Motors
 
-Diagram di bawah ditulis dengan Mermaid, sehingga tampil otomatis di GitHub, dan akan diekspor ke PNG/SVG untuk laporan di Fase 7. Ini adalah draf Fase 2: yang sudah berjalan adalah alur autentikasi, arsitektur dasar, skema katalog, dan alur admin untuk master data mobil, sisanya adalah rencana dari spesifikasi dan akan diperbarui di akhir setiap fase. Penjelasan teknis ada di [DOKUMENTASI.md](DOKUMENTASI.md).
+Diagram di bawah ditulis dengan Mermaid, sehingga tampil otomatis di GitHub, dan akan diekspor ke PNG/SVG untuk laporan di Fase 7. Ini adalah draf Fase 3: yang sudah berjalan adalah alur autentikasi, arsitektur dasar, skema katalog dan inquiries, alur admin untuk master data mobil, serta penjelajahan guest (Beranda, Katalog, Detail, Compare, Kontak) dan sequence inquiry, sisanya adalah rencana dari spesifikasi dan akan diperbarui di akhir setiap fase. Penjelasan teknis ada di [DOKUMENTASI.md](DOKUMENTASI.md).
 
 ## Alur Guest → Customer
 
 ```mermaid
 flowchart TD
-    start(["Guest membuka situs"]) --> browse["Jelajah, filter, dan bandingkan mobil"]
+    start(["Guest membuka situs"]) --> home["Beranda /"]
+    home --> catalog["Katalog /cars: cari, filter, urut"]
+    home --> detail
+    catalog --> detail["Detail /cars/slug: galeri, spesifikasi, simulator kredit"]
+    detail --> compare["Compare /compare?cars=... (maks 3)"]
+    catalog --> compare
+    compare --> detail
+    detail --> contact["Kontak /contact: kirim inquiry atau jadwalkan test drive"]
+    home --> contact
+    contact --> inquiry_saved["Inquiry tersimpan (status new)"]
+    detail --> browse["Selesai menjelajah"]
     browse --> configure["Configure mobil (disimpan di session)"]
     configure --> checkout_btn["Klik Checkout"]
     checkout_btn --> logged_in{"Sudah login?"}
@@ -25,6 +35,33 @@ flowchart TD
     verify -->|ditolak dengan alasan| reupload["Customer melihat alasan dan upload ulang"]
     reupload --> upload
     booking_paid --> account["Pantau timeline di /account"]
+```
+
+## Sequence Inquiry Kontak
+
+```mermaid
+sequenceDiagram
+    actor G as Guest
+    participant B as Browser (Inertia)
+    participant L as Limiter inquiries
+    participant C as ContactController
+    participant D as Database
+
+    G->>B: Isi form /contact lalu kirim
+    B->>L: POST /contact
+    alt lebih dari 3 per menit atau 20 per hari per IP
+        L-->>B: Redirect kembali + toast galat "Terlalu banyak pesan terkirim"
+    else dalam batas
+        L->>C: store(InquiryRequest)
+        alt validasi gagal
+            C-->>B: Galat per field (nama, email, pesan maks 2000)
+        else honeypot website terisi
+            C-->>B: Toast sukses (tidak ada baris disimpan)
+        else valid
+            C->>D: INSERT inquiries (status new)
+            C-->>B: Redirect kembali + toast sukses
+        end
+    end
 ```
 
 ## Verifikasi Pembayaran & Proses Order (Sales)
@@ -205,6 +242,7 @@ erDiagram
     users ||--o{ orders : "memesan"
     users ||--o{ test_drives : "booking"
     users ||--o{ ai_chat_logs : "mengirim"
+    users |o--o{ inquiries : "menangani"
     brands ||--o{ cars : "memiliki"
     categories ||--o{ cars : "mengelompokkan"
     showrooms ||--o{ cars : "unit di showroom (nullable)"
@@ -226,7 +264,6 @@ erDiagram
     users ||--o{ payments : "memverifikasi"
     users ||--o{ orders : "ditangani sales"
     users ||--o{ test_drives : "ditangani sales"
-    users ||--o{ inquiries : "ditangani"
 
     %% Sudah ada: users (Fase 1) dan tabel katalog (Fase 2). Tabel lain direncanakan.
     users {
@@ -410,7 +447,6 @@ erDiagram
         text notes
     }
 
-    %% Direncanakan Fase 3
     inquiries {
         bigint id PK
         string name

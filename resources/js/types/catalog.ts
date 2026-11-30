@@ -72,3 +72,21 @@ export type CatalogFacets = {
     transmissions: Option[];
     price_bounds: { min: number; max: number };
 };
+
+export type Showroom = {
+    id: number;
+    name: string;
+    city: string;
+    address: string;
+    phone: string;
+    lat: number;
+    lng: number;
+};
+
+export type BrandSummary = {
+    name: string;
+    slug: string;
+    logo_url: string | null;
+};
+
+export type HomeStats = { cars: number; brands: number; showrooms: number };

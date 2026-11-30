@@ -26,6 +26,14 @@
     --color-ember: oklch(0.668 0.222 35);
     --color-ember-foreground: oklch(0.145 0.004 50);
 
+    --animate-marquee: marquee 40s linear infinite;
+
+    @keyframes marquee {
+        to {
+            transform: translateX(-50%);
+        }
+    }
+
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
     --radius-sm: calc(var(--radius) - 4px);
@@ -176,6 +184,33 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+
+    /* Home preloader (rendered server-side): hidden on repeat visits and under
+       reduced motion, and hidden after 6 s even if JavaScript never runs. */
+    [data-preloader] {
+        animation: preloader-failsafe 0s 6s forwards;
+    }
+
+    .pm-preloaded [data-preloader] {
+        display: none;
+    }
+
+    /* Wordmark starts below its mask at first paint, so the rise has no jump. */
+    html:not(.pm-preloaded) [data-preloader-mark] {
+        transform: translateY(110%);
+    }
+
+    @keyframes preloader-failsafe {
+        to {
+            visibility: hidden;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-preloader] {
+            display: none;
+        }
     }
 
     /* Reduced motion: no smooth/animated scrolling and no CSS keyframe motion.

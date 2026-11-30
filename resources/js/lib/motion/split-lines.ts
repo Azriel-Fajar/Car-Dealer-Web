@@ -2,12 +2,12 @@ import { gsap, prefersReducedMotion, SplitText } from './core';
 
 export function splitLines(
     target: HTMLElement,
-    options: { stagger?: number; start?: string } = {},
+    options: { stagger?: number; start?: string; delay?: number } = {},
 ): SplitText | null {
-    const { stagger = 0.08, start = 'top 85%' } = options;
+    const { stagger = 0.08, start = 'top 85%', delay = 0 } = options;
 
     if (prefersReducedMotion()) {
-        gsap.from(target, { opacity: 0, duration: 0.4, ease: 'none' });
+        gsap.from(target, { opacity: 0, duration: 0.4, ease: 'none', delay });
 
         return null;
     }
@@ -21,6 +21,7 @@ export function splitLines(
             gsap.from(self.lines, {
                 yPercent: 100,
                 stagger,
+                delay,
                 duration: 0.9,
                 ease: 'expo.out',
                 scrollTrigger: { trigger: target, start, once: true },

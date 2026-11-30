@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class DealerConfigTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_dealer_config_matches_spec(): void
     {
         $this->assertSame('Pemecut Motors', config('dealer.brand_name'));

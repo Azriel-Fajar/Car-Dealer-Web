@@ -22,6 +22,13 @@
                     }
                 }
             })();
+
+            {{-- Home preloader plays once per browser session; hide it before first paint on repeat visits --}}
+            try {
+                if (sessionStorage.getItem('pm-preloaded')) {
+                    document.documentElement.classList.add('pm-preloaded');
+                }
+            } catch (e) {}
         </script>
 
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}

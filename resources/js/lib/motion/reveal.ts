@@ -2,9 +2,14 @@ import { gsap, prefersReducedMotion } from './core';
 
 export function revealFadeUp(
     targets: gsap.DOMTarget,
-    options: { y?: number; stagger?: number; start?: string } = {},
+    options: {
+        y?: number;
+        stagger?: number;
+        start?: string;
+        delay?: number;
+    } = {},
 ): gsap.core.Tween {
-    const { y = 32, stagger = 0.08, start = 'top 85%' } = options;
+    const { y = 32, stagger = 0.08, start = 'top 85%', delay = 0 } = options;
     const elements = gsap.utils.toArray<Element>(targets);
     const scrollTrigger = { trigger: elements[0], start, once: true };
 
@@ -13,6 +18,7 @@ export function revealFadeUp(
             opacity: 0,
             duration: 0.4,
             ease: 'none',
+            delay,
             scrollTrigger,
         });
     }
@@ -21,6 +27,7 @@ export function revealFadeUp(
         y,
         opacity: 0,
         stagger,
+        delay,
         duration: 0.9,
         ease: 'expo.out',
         scrollTrigger,

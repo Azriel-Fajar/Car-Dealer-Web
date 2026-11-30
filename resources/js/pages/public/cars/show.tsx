@@ -26,6 +26,7 @@ import { prefersReducedMotion } from '@/lib/motion/core';
 import { useReveal } from '@/lib/motion/hooks';
 import { getLenis } from '@/lib/motion/lenis';
 import { cn } from '@/lib/utils';
+import { contact } from '@/routes';
 import cars from '@/routes/cars';
 import type { CarCard as Card, CarDetail } from '@/types/catalog';
 
@@ -47,9 +48,8 @@ type SectionId = (typeof sections)[number]['id'];
 
 const number = new Intl.NumberFormat('id-ID');
 
-// Literal path until the contact route lands (Task 6).
 function testDriveHref(car: CarDetail): string {
-    return `/contact?car=${encodeURIComponent(car.slug)}&service=test_drive`;
+    return contact.url({ query: { car: car.slug, service: 'test_drive' } });
 }
 
 function scrollToSection(id: string): void {
@@ -162,10 +162,13 @@ export default function CarShow({ car, similar, credit }: Props) {
                                         size="lg"
                                         className="rounded-full px-6 font-semibold"
                                     >
-                                        <a href={testDriveHref(car)}>
+                                        <Link
+                                            href={testDriveHref(car)}
+                                            data-magnetic
+                                        >
                                             Jadwalkan Test Drive
                                             <ArrowUpRight className="size-4" />
-                                        </a>
+                                        </Link>
                                     </Button>
                                 )}
                                 <CompareToggle car={car} />
@@ -798,10 +801,10 @@ function CtaBand({ car }: { car: CarDetail }) {
                                 size="lg"
                                 className="rounded-full px-6 font-semibold"
                             >
-                                <a href={testDriveHref(car)}>
+                                <Link href={testDriveHref(car)} data-magnetic>
                                     Jadwalkan Test Drive
                                     <ArrowUpRight className="size-4" />
-                                </a>
+                                </Link>
                             </Button>
                         )}
                     </div>

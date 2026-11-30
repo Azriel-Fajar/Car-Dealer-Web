@@ -1,18 +1,25 @@
 import type { InertiaLinkProps } from '@inertiajs/react';
 import { isStaff } from '@/lib/roles';
-import { account, dashboard, home, login, register } from '@/routes';
+import {
+    account,
+    compare,
+    contact,
+    dashboard,
+    home,
+    login,
+    register,
+} from '@/routes';
 import cars from '@/routes/cars';
 import type { User } from '@/types';
 
-// Literal paths until their routes exist (Compare: Task 5, Contact: Task 6).
 export const publicNavItems: {
     title: string;
     href: NonNullable<InertiaLinkProps['href']>;
 }[] = [
     { title: 'Beranda', href: home() },
     { title: 'Mobil', href: cars.index() },
-    { title: 'Bandingkan', href: '/compare' },
-    { title: 'Kontak', href: '/contact' },
+    { title: 'Bandingkan', href: compare() },
+    { title: 'Kontak', href: contact() },
 ];
 
 export type AuthNavItem = {

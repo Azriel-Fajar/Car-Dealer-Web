@@ -59,6 +59,7 @@ export default function CarCard({
 
     return (
         <article
+            data-cursor="view"
             className={cn(
                 'group relative flex w-full overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-foreground/25',
                 list ? 'flex-col md:flex-row' : 'flex-col',
