@@ -6,11 +6,14 @@ use App\Enums\CarStatus;
 use App\Enums\OptionGroup;
 use App\Models\Brand;
 use App\Models\Car;
+use App\Models\CarImage;
 use App\Models\CarOption;
 use App\Models\Category;
 use App\Models\Showroom;
+use App\Support\Media;
 use Database\Seeders\CatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class CatalogSeederTest extends TestCase
@@ -51,5 +54,26 @@ class CatalogSeederTest extends TestCase
         $this->assertSame(6, Category::count());
         $this->assertSame(3, Showroom::count());
         $this->assertSame(10 * 6, CarOption::count());
+        $this->assertSame(27, CarImage::count());
+    }
+
+    public function test_seeds_bundled_studio_images_and_color_variants(): void
+    {
+        Storage::fake('public');
+
+        $this->seed(CatalogSeeder::class);
+
+        $fortuner = Car::with(['cover', 'images', 'colors'])
+            ->where('slug', 'toyota-fortuner-2024')
+            ->firstOrFail();
+
+        $this->assertNotNull($fortuner->cover);
+        $this->assertCount(3, $fortuner->images);
+        $this->assertTrue(Media::disk()->exists($fortuner->cover->path));
+
+        foreach ($fortuner->colors as $color) {
+            $this->assertNotNull($color->image_path, $color->name);
+            $this->assertTrue(Media::disk()->exists($color->image_path), $color->image_path);
+        }
     }
 }

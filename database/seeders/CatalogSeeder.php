@@ -13,6 +13,7 @@ use App\Models\Car;
 use App\Models\Category;
 use App\Models\Showroom;
 use App\Support\CarSlug;
+use App\Support\Media;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -73,10 +74,102 @@ class CatalogSeeder extends Seeder
                 $car->restore();
             }
 
+            $car->images()->delete();
             $car->colors()->delete();
             $car->options()->delete();
-            $car->colors()->createMany($data['colors']);
+
+            /** @var list<array{name: string, hex: string, price_delta: int}> $rawColors */
+            $rawColors = $data['colors'];
+            [$seededColors, $seededImages] = $this->seedMedia($car, $rawColors);
+
+            if ($seededImages !== []) {
+                $car->images()->createMany($seededImages);
+            }
+
+            $car->colors()->createMany($seededColors);
             $car->options()->createMany($this->options($data['options']));
+        }
+    }
+
+    /**
+     * Sync bundled studio photos from database/seeders/assets/cars/{slug}/ onto
+     * the configured media disk and build the CarColor & CarImage payloads.
+     *
+     * @param  list<array{name: string, hex: string, price_delta: int}>  $colors
+     * @return array{
+     *     0: list<array{name: string, hex: string, price_delta: int, image_path: string|null}>,
+     *     1: list<array{path: string, sort_order: int, is_cover: bool}>
+     * }
+     */
+    private function seedMedia(Car $car, array $colors): array
+    {
+        $assetDir = database_path("seeders/assets/cars/{$car->slug}");
+        $seededColors = [];
+        $colorFiles = [];
+
+        foreach ($colors as $color) {
+            $colorSlug = Str::slug($color['name']);
+            $source = "{$assetDir}/{$colorSlug}.webp";
+            $imagePath = null;
+
+            if (is_file($source)) {
+                $imagePath = "car-colors/{$car->slug}/{$colorSlug}.webp";
+                $this->syncAsset($source, $imagePath);
+                $colorFiles[] = "{$colorSlug}.webp";
+            }
+
+            $seededColors[] = [
+                ...$color,
+                'image_path' => $imagePath,
+            ];
+        }
+
+        $galleryFiles = [];
+
+        if ($colorFiles !== []) {
+            $galleryFiles[] = $colorFiles[0];
+        }
+
+        foreach (['rear.webp', 'interior.webp'] as $extraAngle) {
+            if (is_file("{$assetDir}/{$extraAngle}")) {
+                $galleryFiles[] = $extraAngle;
+            }
+        }
+
+        foreach (array_slice($colorFiles, 1) as $variantFile) {
+            $galleryFiles[] = $variantFile;
+        }
+
+        $seededImages = [];
+
+        foreach (array_values(array_unique($galleryFiles)) as $index => $filename) {
+            $source = "{$assetDir}/{$filename}";
+            $target = "cars/{$car->slug}/{$filename}";
+            $this->syncAsset($source, $target);
+
+            $seededImages[] = [
+                'path' => $target,
+                'sort_order' => $index,
+                'is_cover' => $index === 0,
+            ];
+        }
+
+        return [$seededColors, $seededImages];
+    }
+
+    private function syncAsset(string $source, string $target): void
+    {
+        $disk = Media::disk();
+        $size = filesize($source);
+
+        if ($size !== false && $disk->exists($target) && $disk->size($target) === $size) {
+            return;
+        }
+
+        $contents = file_get_contents($source);
+
+        if ($contents !== false) {
+            $disk->put($target, $contents);
         }
     }
 
@@ -124,9 +217,9 @@ class CatalogSeeder extends Seeder
                     'package' => [['Paket Safety', 15 * $juta, 'Kamera 360 dan sensor parkir'], ['Paket Off-road', 18 * $juta, 'Side step dan skid plate']],
                 ],
                 'hotspots' => [
-                    ['x' => 28.0, 'y' => 62.5, 'title' => 'Velg Alloy 18"', 'description' => 'Velg dual-tone dengan ban profil tebal.'],
-                    ['x' => 18.5, 'y' => 48.0, 'title' => 'Lampu LED', 'description' => 'Headlamp LED dengan fitur auto-leveling.'],
-                    ['x' => 62.0, 'y' => 30.0, 'title' => 'Panoramic Roof', 'description' => 'Atap kaca untuk kabin lebih terang.'],
+                    ['x' => 52.5, 'y' => 70.5, 'title' => 'Velg Alloy 18"', 'description' => 'Velg dual-tone dengan ban profil tebal.'],
+                    ['x' => 41.0, 'y' => 47.0, 'title' => 'Lampu LED', 'description' => 'Headlamp LED dengan fitur auto-leveling.'],
+                    ['x' => 55.0, 'y' => 23.5, 'title' => 'Panoramic Roof', 'description' => 'Atap kaca untuk kabin lebih terang.'],
                 ],
             ],
             [
@@ -142,8 +235,8 @@ class CatalogSeeder extends Seeder
                     'package' => [['Paket Toyota Safety Sense', 12 * $juta, 'Pre-collision dan lane departure'], ['Paket Captain Seat', 10 * $juta, 'Kursi baris kedua captain seat']],
                 ],
                 'hotspots' => [
-                    ['x' => 30.0, 'y' => 63.0, 'title' => 'Mesin Hybrid', 'description' => 'Kombinasi mesin bensin 2.0L dan motor listrik.'],
-                    ['x' => 70.0, 'y' => 42.0, 'title' => 'Pintu Geser', 'description' => 'Akses mudah ke baris kedua dan ketiga.'],
+                    ['x' => 31.0, 'y' => 42.5, 'title' => 'Mesin Hybrid', 'description' => 'Kombinasi mesin bensin 2.0L dan motor listrik.'],
+                    ['x' => 72.0, 'y' => 48.0, 'title' => 'Pintu Geser', 'description' => 'Akses mudah ke baris kedua dan ketiga.'],
                 ],
             ],
             [
@@ -159,9 +252,9 @@ class CatalogSeeder extends Seeder
                     'package' => [['Honda Sensing', 14 * $juta, 'Adaptive cruise dan collision mitigation'], ['Paket Aero', 9 * $juta, 'Body kit dan spoiler']],
                 ],
                 'hotspots' => [
-                    ['x' => 24.0, 'y' => 55.0, 'title' => 'Grille Honeycomb', 'description' => 'Grille hitam gloss khas RS.'],
-                    ['x' => 78.0, 'y' => 40.0, 'title' => 'Spoiler Belakang', 'description' => 'Spoiler bibir untuk tampilan sporty.'],
-                    ['x' => 45.0, 'y' => 66.0, 'title' => 'Velg 18"', 'description' => 'Velg alloy dengan ban 235/40.'],
+                    ['x' => 15.0, 'y' => 57.0, 'title' => 'Grille Honeycomb', 'description' => 'Grille hitam gloss khas RS.'],
+                    ['x' => 90.5, 'y' => 37.5, 'title' => 'Spoiler Belakang', 'description' => 'Spoiler bibir untuk tampilan sporty.'],
+                    ['x' => 50.5, 'y' => 70.0, 'title' => 'Velg 18"', 'description' => 'Velg alloy dengan ban 235/40.'],
                 ],
             ],
             [
@@ -176,8 +269,8 @@ class CatalogSeeder extends Seeder
                     'package' => [['Paket Hiburan', 5 * $juta, 'Head unit layar sentuh dan kamera mundur'], ['Paket Aksesori', 3 * $juta, 'Karpet dan pelindung bagasi']],
                 ],
                 'hotspots' => [
-                    ['x' => 25.0, 'y' => 60.0, 'title' => 'Lampu Depan', 'description' => 'Headlamp LED dengan DRL.'],
-                    ['x' => 72.0, 'y' => 45.0, 'title' => 'Atap Kontras', 'description' => 'Aksen atap hitam khas RS.'],
+                    ['x' => 38.5, 'y' => 51.5, 'title' => 'Lampu Depan', 'description' => 'Headlamp LED dengan DRL.'],
+                    ['x' => 61.5, 'y' => 28.0, 'title' => 'Atap Kontras', 'description' => 'Aksen atap hitam khas RS.'],
                 ],
             ],
             [
@@ -193,9 +286,9 @@ class CatalogSeeder extends Seeder
                     'package' => [['Paket Vision Roof', 18 * $juta, 'Atap kaca panoramik'], ['Paket Home Charger', 12 * $juta, 'Wallbox 7 kW dengan instalasi']],
                 ],
                 'hotspots' => [
-                    ['x' => 20.0, 'y' => 58.0, 'title' => 'Lampu Pixel', 'description' => 'Lampu LED bergaya piksel.'],
-                    ['x' => 52.0, 'y' => 68.0, 'title' => 'Baterai 72.6 kWh', 'description' => 'Baterai lantai dengan pengisian 10-80% sekitar 18 menit.'],
-                    ['x' => 82.0, 'y' => 50.0, 'title' => 'Port Pengisian', 'description' => 'Port CCS2 di sisi belakang.'],
+                    ['x' => 29.5, 'y' => 51.5, 'title' => 'Lampu Pixel', 'description' => 'Lampu LED bergaya piksel.'],
+                    ['x' => 63.0, 'y' => 66.0, 'title' => 'Baterai 72.6 kWh', 'description' => 'Baterai lantai dengan pengisian 10-80% sekitar 18 menit.'],
+                    ['x' => 84.5, 'y' => 45.0, 'title' => 'Port Pengisian', 'description' => 'Port CCS2 di sisi belakang.'],
                 ],
             ],
             [
@@ -210,9 +303,9 @@ class CatalogSeeder extends Seeder
                     'package' => [['Paket SmartSense', 10 * $juta, 'ADAS level 2'], ['Paket Sunroof', 8 * $juta, 'Sunroof elektrik']],
                 ],
                 'hotspots' => [
-                    ['x' => 22.0, 'y' => 52.0, 'title' => 'Grille Parametrik', 'description' => 'Grille besar dengan pola parametrik.'],
-                    ['x' => 60.0, 'y' => 28.0, 'title' => 'Sunroof', 'description' => 'Sunroof elektrik membuka kabin.'],
-                    ['x' => 40.0, 'y' => 64.0, 'title' => 'Velg 17"', 'description' => 'Velg alloy dengan desain aerodinamis.'],
+                    ['x' => 23.0, 'y' => 54.0, 'title' => 'Grille Parametrik', 'description' => 'Grille besar dengan pola parametrik.'],
+                    ['x' => 55.5, 'y' => 22.0, 'title' => 'Sunroof', 'description' => 'Sunroof elektrik membuka kabin.'],
+                    ['x' => 52.0, 'y' => 72.0, 'title' => 'Velg 17"', 'description' => 'Velg alloy dengan desain aerodinamis.'],
                 ],
             ],
             [
@@ -227,8 +320,8 @@ class CatalogSeeder extends Seeder
                     'package' => [['Paket Bak', 9 * $juta, 'Hardcover dan liner bak'], ['Paket Off-road', 14 * $juta, 'Winch dan snorkel']],
                 ],
                 'hotspots' => [
-                    ['x' => 20.0, 'y' => 55.0, 'title' => 'Dynamic Shield', 'description' => 'Desain depan kokoh khas Mitsubishi.'],
-                    ['x' => 76.0, 'y' => 50.0, 'title' => 'Bak Terbuka', 'description' => 'Kapasitas angkut hingga satu ton.'],
+                    ['x' => 18.0, 'y' => 53.0, 'title' => 'Dynamic Shield', 'description' => 'Desain depan kokoh khas Mitsubishi.'],
+                    ['x' => 86.0, 'y' => 41.0, 'title' => 'Bak Terbuka', 'description' => 'Kapasitas angkut hingga satu ton.'],
                 ],
             ],
             [
@@ -244,9 +337,9 @@ class CatalogSeeder extends Seeder
                     'package' => [['Paket Premium Audio', 10 * $juta, 'Audio Dynaudio'], ['Paket Home Charger', 12 * $juta, 'Wallbox 7 kW dengan instalasi']],
                 ],
                 'hotspots' => [
-                    ['x' => 18.0, 'y' => 56.0, 'title' => 'Lampu LED', 'description' => 'Lampu depan LED ramping.'],
-                    ['x' => 50.0, 'y' => 66.0, 'title' => 'Blade Battery', 'description' => 'Baterai LFP aman dan awet.'],
-                    ['x' => 55.0, 'y' => 28.0, 'title' => 'Atap Kaca', 'description' => 'Atap kaca panoramik.'],
+                    ['x' => 33.5, 'y' => 51.5, 'title' => 'Lampu LED', 'description' => 'Lampu depan LED ramping.'],
+                    ['x' => 63.0, 'y' => 67.0, 'title' => 'Blade Battery', 'description' => 'Baterai LFP aman dan awet.'],
+                    ['x' => 53.0, 'y' => 27.0, 'title' => 'Atap Kaca', 'description' => 'Atap kaca panoramik.'],
                 ],
             ],
             [
