@@ -188,7 +188,7 @@
 - [x] **Step 2:** UI: overview card "Pesanan aktif" lists active orders (pill + mini timeline + link) or the existing empty state; wishlist count card; test drive card unchanged. Tabs Ringkasan · Pesanan · Wishlist · Pengaturan with active state for nested order pages.
 - [x] **Step 3:** Docs: DOKUMENTASI (tables, status machine, pricing formula, routes, policies, private proof storage, rate limiters, how to test the flow) and FLOWCHART (Mermaid: checkout flow with login round-trip, order status state diagram, upload sequence).
 - [x] **Step 4:** Browser end-to-end on MariaDB: guest configures seeded car → Checkout → register → back on checkout with same config → credit + pickup → order page → copy rekening → upload a jpg → status "Menunggu Verifikasi" and timeline updated; log in as sales and open the proof URL (200); log in as a second customer and open the first order URL (403). Check phpMyAdmin: `configurations`, `orders`, `order_status_histories`, `payments` rows, proof file under `storage/app/private/payments/`. 375 and 1280 px, no console errors.
-- [ ] **Step 5:** Green list, then print `git status --short` and the commit block:
+- [x] **Step 5:** Green list, then print `git status --short` and the commit block:
   ```powershell
   git add -A
   git commit -m "feat: fase 4 configurator, checkout, orders, payment proof, wishlist"
