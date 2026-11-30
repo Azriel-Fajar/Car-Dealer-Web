@@ -50,6 +50,27 @@
 - **/account tabs:** Ringkasan · Pesanan · Wishlist · Pengaturan. Test drive section keeps its Fase 1 placeholder until Fase 5.
 - **Notifications/emails** are Fase 5; do not add any here.
 
+## Progress (2026-11-30)
+
+**Status: Tasks 1–4 done and reviewed; paused before Task 5 at the user's request.** Green list after Task 4: pest 307/307, vp 44/44, types, check, pint, phpstan, build all pass. `docs/DOKUMENTASI.md` and `docs/FLOWCHART.md` are still Task 7.
+
+| Task | Status | Notes |
+|---|---|---|
+| 1 Schema, enums, models, factories | Done, review clean | Also `ConfigurationFactory`, `PaymentFactory::rejected()`. MariaDB migration checked with `migrate:status`. |
+| 2 Pricing, status service, order code | Done, review clean | `OrderStatusHistory` no longer fills `status`; `record()` truncates notes to 255 chars. |
+| 3 Configurator | Done, review clean | Browser-checked at 375/1280. |
+| 4 Checkout + order placement | Done, review clean after 1 fix round | Unavailable car: sold_out → `cars.show`, draft/trashed → `cars.index`, same toast (so the toast is visible instead of a 404). |
+| 5 Order pages + proof upload | Not started | Replaces the Task 4 stub order page (see R2). |
+| 6 Wishlist | Not started | |
+| 7 Account overview, access, docs, e2e | Not started | |
+
+**Execution rulings (added during Fase 4):**
+- R1: Task 3 created `routes/account.php` with a stub `checkout.show`, so the configurator redirect works before Task 4.
+- R2: Task 4 created `account.orders.show` + `OrderPolicy::view` (owner only) with a minimal page; Task 5 completes it.
+- R3: `POST /checkout` also posts `configuration_id`. A configuration that already has an order redirects to that order (on GET and POST), so each configuration gets exactly one order while the session key is still cleared.
+
+**Deferred minors for the final review:** an unowned guest configuration can be claimed by any customer who posts its id (require a session match); first order of a month can race on `OrderCode` (unique violation → 500); `OrderStatusService::transition` has no row lock (matters for Fase 5 staff actions); `note`/`rejection_note` are `string(255)`; a few untested FK and redirect paths.
+
 ---
 
 ## File Structure
@@ -83,9 +104,9 @@
 - Produces factories: `OrderFactory` default `pending_payment` with a configuration for a published car; states `waitingVerification()`, `credit()`. `PaymentFactory` default `submitted`, `proof_path` `payments/test.jpg`.
 - FKs: `configurations.user_id` nullOnDelete, `car_id` cascadeOnDelete, `car_color_id` nullOnDelete; `configuration_option` cascade both, unique pair; `wishlists` cascade both, unique pair; `orders.user_id` cascade, `configuration_id` unique restrictOnDelete, `showroom_id` nullOnDelete, `sales_id` nullable nullOnDelete, `code` unique, index `status`; `order_status_histories.changed_by` nullable nullOnDelete; `payments.order_id` cascade, `verified_by` nullOnDelete.
 
-- [ ] **Step 1:** `SchemaTest`: `migrate:fresh` tables and columns exist (`Schema::hasColumns` for every spec column); `orders.code` and `orders.configuration_id` unique (second insert throws `UniqueConstraintViolationException`); wishlist pair unique; deleting a user cascades its orders and wishlists; `Order::factory()->create()` resolves route key by code; enum labels exact as above. RED.
-- [ ] **Step 2:** Implement until GREEN. Run `php artisan migrate:fresh --seed` against MariaDB once and confirm in phpMyAdmin that the six tables exist.
-- [ ] **Step 3:** Green list.
+- [x] **Step 1:** `SchemaTest`: `migrate:fresh` tables and columns exist (`Schema::hasColumns` for every spec column); `orders.code` and `orders.configuration_id` unique (second insert throws `UniqueConstraintViolationException`); wishlist pair unique; deleting a user cascades its orders and wishlists; `Order::factory()->create()` resolves route key by code; enum labels exact as above. RED.
+- [x] **Step 2:** Implement until GREEN. Run `php artisan migrate:fresh --seed` against MariaDB once and confirm in phpMyAdmin that the six tables exist.
+- [x] **Step 3:** Green list.
 
 ### Task 2: PricingService, OrderStatusService, order code
 
@@ -98,9 +119,9 @@
 - Produces: `OrderCode::next(?CarbonInterface $at = null): string` — must be called inside a DB transaction.
 - Produces TS: `quoteConfiguration(basePrice, colorDelta, optionPrices): ConfigurationQuote` (`{basePrice, colorDelta, optionsTotal, total}`).
 
-- [ ] **Step 1:** `PricingServiceTest`: Rulings fixture (exact four numbers); null color and no options → total = base_price. `OrderStatusServiceTest`: every allowed edge passes and writes one history row with `changed_by` and note; data-provider of invalid edges (`pending_payment→booking_paid`, `completed→cancelled`, `cancelled→pending_payment`, `ready→processing`) throws and writes nothing; `OrderCode::next` → `PM-2611-0001` for Nov 2026 with no orders, `PM-2611-0004` after three, `PM-2612-0001` in December. RED → implement → GREEN.
-- [ ] **Step 2:** `pricing.test.ts` with the same fixture → RED → implement → GREEN.
-- [ ] **Step 3:** Green list.
+- [x] **Step 1:** `PricingServiceTest`: Rulings fixture (exact four numbers); null color and no options → total = base_price. `OrderStatusServiceTest`: every allowed edge passes and writes one history row with `changed_by` and note; data-provider of invalid edges (`pending_payment→booking_paid`, `completed→cancelled`, `cancelled→pending_payment`, `ready→processing`) throws and writes nothing; `OrderCode::next` → `PM-2611-0001` for Nov 2026 with no orders, `PM-2611-0004` after three, `PM-2612-0001` in December. RED → implement → GREEN.
+- [x] **Step 2:** `pricing.test.ts` with the same fixture → RED → implement → GREEN.
+- [x] **Step 3:** Green list.
 
 ### Task 3: Configurator `/cars/{slug}/configure`
 
@@ -110,10 +131,10 @@
 - Consumes: `PricingService::quote`, `quoteConfiguration`, `CarDetailResource`, `CarPhoto`.
 - Produces: `GET /cars/{car:slug}/configure` name `cars.configure` → `public/cars/configure` with props `car: CarDetail`, `options: {wheels: Option[], interior: Option[], package: Option[]}` where `Option = {id, name, description, price, image_url}`, `booking_fee: int`. `POST /cars/{car:slug}/configure` name `cars.configure.store` body `{color_id: int|null, option_ids: int[]}` → creates configuration, session `checkout.configuration_id`, redirect `checkout.show`.
 
-- [ ] **Step 1:** Tests: guest GET published → 200 with options grouped; draft, sold_out, trashed → 404; POST valid (guest) → one configuration with `user_id` null, pivot prices snapshotted, `total_price` = quote, session key set, redirect to `/checkout`; logged-in customer POST → `user_id` set; Review Focus #1 cases (foreign color, foreign option, two wheels, two interior, unknown id, missing color when car has colors, `total_price: 1` ignored) → 422 / stored total correct; 21st POST in a minute → 429-free redirect back with toast "Terlalu banyak percobaan. Coba lagi nanti.". RED → GREEN.
-- [ ] **Step 2:** UI (spec "Configurator"): large image left with Motion crossfade between color images (fallback `CarPhoto` placeholder tinted by swatch hex when the color has no image), right panel steps Warna → Velg → Interior → Paket → Ringkasan (each a section with radio cards / checkbox cards showing `+Rp …`), sticky price summary (desktop: panel bottom; mobile: fixed bottom bar with total + "Checkout"), live total from `quoteConfiguration`, booking fee line, "Checkout" submits via Wayfinder form. Steps navigable by keyboard; option groups with no options are skipped.
-- [ ] **Step 3:** Browser at 375 and 1280: pick color/options, total updates, Checkout as guest lands on login; no horizontal scroll, no console errors.
-- [ ] **Step 4:** Green list.
+- [x] **Step 1:** Tests: guest GET published → 200 with options grouped; draft, sold_out, trashed → 404; POST valid (guest) → one configuration with `user_id` null, pivot prices snapshotted, `total_price` = quote, session key set, redirect to `/checkout`; logged-in customer POST → `user_id` set; Review Focus #1 cases (foreign color, foreign option, two wheels, two interior, unknown id, missing color when car has colors, `total_price: 1` ignored) → 422 / stored total correct; 21st POST in a minute → 429-free redirect back with toast "Terlalu banyak percobaan. Coba lagi nanti.". RED → GREEN.
+- [x] **Step 2:** UI (spec "Configurator"): large image left with Motion crossfade between color images (fallback `CarPhoto` placeholder tinted by swatch hex when the color has no image), right panel steps Warna → Velg → Interior → Paket → Ringkasan (each a section with radio cards / checkbox cards showing `+Rp …`), sticky price summary (desktop: panel bottom; mobile: fixed bottom bar with total + "Checkout"), live total from `quoteConfiguration`, booking fee line, "Checkout" submits via Wayfinder form. Steps navigable by keyboard; option groups with no options are skipped.
+- [x] **Step 3:** Browser at 375 and 1280: pick color/options, total updates, Checkout as guest lands on login; no horizontal scroll, no console errors.
+- [x] **Step 4:** Green list.
 
 ### Task 4: Checkout `/checkout` and order placement
 
@@ -125,9 +146,9 @@
 - Produces: `OrderPlacementService::place(User $user, Configuration $configuration, array $data): Order` (transaction; throws `App\Exceptions\CarUnavailable` when car not published).
 - Produces: `ConfigurationPolicy::checkout(User, Configuration): bool` (owner, or null owner → claim).
 
-- [ ] **Step 1:** Tests: guest GET `/checkout` → redirect login, then POST login as customer → redirect `/checkout`; same via register; customer with configuration in session → 200 with matching car/color/options (Review Focus #2); staff login with intended `/checkout` → `/dashboard`, staff GET `/checkout` → 403; no session key → redirect `cars.index` + toast; foreign configuration id in session → 404; POST cash pickup → order with code, `pending_payment`, one history row, subtotal = configuration total, booking fee from config, `payment_due_at` +24h, phone saved, session key cleared; POST credit DP 30 / tenor 36 → dp/monthly equal `CreditSimulator::simulate`; invalid dp 15 / tenor 18 / delivery without address / pickup without showroom → 422; second POST for same configuration (Review Focus #5) → no new order, redirect to existing order; car set to draft before POST → redirect `cars.show` with toast "Mobil ini sudah tidak tersedia." and no order. RED → GREEN.
-- [ ] **Step 2:** UI multi-step on one page (client state, one final POST): 1 Data Kontak (name/email read-only, phone) → 2 Skema Pembayaran (Cash / Kredit with DP & tenor chips and live `simulateCredit` monthly) → 3 Pengiriman (showroom radio list / address textarea) → 4 Review (car, color, options, subtotal, booking fee, scheme summary, notes) → "Buat Pesanan" (disabled while processing). Step validation errors from the server jump to the owning step. Link "Ubah konfigurasi" back to `cars.configure`.
-- [ ] **Step 3:** Green list.
+- [x] **Step 1:** Tests: guest GET `/checkout` → redirect login, then POST login as customer → redirect `/checkout`; same via register; customer with configuration in session → 200 with matching car/color/options (Review Focus #2); staff login with intended `/checkout` → `/dashboard`, staff GET `/checkout` → 403; no session key → redirect `cars.index` + toast; foreign configuration id in session → 404; POST cash pickup → order with code, `pending_payment`, one history row, subtotal = configuration total, booking fee from config, `payment_due_at` +24h, phone saved, session key cleared; POST credit DP 30 / tenor 36 → dp/monthly equal `CreditSimulator::simulate`; invalid dp 15 / tenor 18 / delivery without address / pickup without showroom → 422; second POST for same configuration (Review Focus #5) → no new order, redirect to existing order; car set to draft before POST → redirect `cars.show` with toast "Mobil ini sudah tidak tersedia." and no order. RED → GREEN.
+- [x] **Step 2:** UI multi-step on one page (client state, one final POST): 1 Data Kontak (name/email read-only, phone) → 2 Skema Pembayaran (Cash / Kredit with DP & tenor chips and live `simulateCredit` monthly) → 3 Pengiriman (showroom radio list / address textarea) → 4 Review (car, color, options, subtotal, booking fee, scheme summary, notes) → "Buat Pesanan" (disabled while processing). Step validation errors from the server jump to the owning step. Link "Ubah konfigurasi" back to `cars.configure`.
+- [x] **Step 3:** Green list.
 
 ### Task 5: Order pages, payment instructions, transfer proof upload
 

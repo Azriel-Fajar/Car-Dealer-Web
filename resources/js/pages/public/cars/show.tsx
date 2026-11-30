@@ -6,6 +6,7 @@ import {
     Check,
     MapPin,
     Plus,
+    SlidersHorizontal,
 } from 'lucide-react';
 import type { KeyboardEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
@@ -168,6 +169,21 @@ export default function CarShow({ car, similar, credit }: Props) {
                                         >
                                             Jadwalkan Test Drive
                                             <ArrowUpRight className="size-4" />
+                                        </Link>
+                                    </Button>
+                                )}
+                                {car.status === 'published' && (
+                                    <Button
+                                        asChild
+                                        size="lg"
+                                        variant="outline"
+                                        className="rounded-full bg-transparent px-6"
+                                    >
+                                        <Link
+                                            href={cars.configure.url(car.slug)}
+                                        >
+                                            <SlidersHorizontal className="size-4" />
+                                            Konfigurasi
                                         </Link>
                                     </Button>
                                 )}

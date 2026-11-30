@@ -3,6 +3,7 @@
 use App\Http\Controllers\Public\CarCatalogController;
 use App\Http\Controllers\Public\CarDetailController;
 use App\Http\Controllers\Public\CompareController;
+use App\Http\Controllers\Public\ConfiguratorController;
 use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\RoleHomeController;
@@ -12,6 +13,8 @@ Route::get('/', HomeController::class)->name('home');
 
 Route::get('/cars', [CarCatalogController::class, 'index'])->name('cars.index');
 Route::get('/cars/{car:slug}', [CarDetailController::class, 'show'])->name('cars.show');
+Route::get('/cars/{car:slug}/configure', [ConfiguratorController::class, 'show'])->name('cars.configure');
+Route::post('/cars/{car:slug}/configure', [ConfiguratorController::class, 'store'])->middleware('throttle:configurations')->name('cars.configure.store');
 
 Route::get('/compare', CompareController::class)->name('compare');
 
@@ -24,5 +27,6 @@ Route::inertia('/account', 'account/index')->middleware(['auth', 'role:customer'
 
 Route::inertia('/dashboard', 'dashboard/index')->middleware(['auth', 'role:admin,sales'])->name('dashboard');
 
+require __DIR__.'/account.php';
 require __DIR__.'/dashboard.php';
 require __DIR__.'/settings.php';

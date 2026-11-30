@@ -32,23 +32,26 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Inquiry form limits: redirect back with a toast instead of a 429 page.
+     * Public form limits: redirect back with a toast instead of a 429 page.
      */
     protected function configureRateLimiting(): void
     {
-        $tooMany = function () {
-            Inertia::flash('toast', [
-                'type' => 'error',
-                'message' => 'Terlalu banyak pesan terkirim. Coba lagi nanti.',
-            ]);
+        $tooMany = fn (string $message) => function () use ($message) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => $message]);
 
             return back();
         };
 
+        $tooManyInquiries = $tooMany('Terlalu banyak pesan terkirim. Coba lagi nanti.');
+
         RateLimiter::for('inquiries', fn (Request $request) => [
-            Limit::perMinute(3)->by($request->ip())->response($tooMany),
-            Limit::perDay(20)->by($request->ip())->response($tooMany),
+            Limit::perMinute(3)->by($request->ip())->response($tooManyInquiries),
+            Limit::perDay(20)->by($request->ip())->response($tooManyInquiries),
         ]);
+
+        RateLimiter::for('configurations', fn (Request $request) => Limit::perMinute(20)
+            ->by($request->ip())
+            ->response($tooMany('Terlalu banyak percobaan. Coba lagi nanti.')));
     }
 
     /**

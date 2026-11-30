@@ -15,7 +15,8 @@ void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     layout: (name) => {
         switch (true) {
-            case name.startsWith('public/'):
+            // Checkout sits under /account routes but on the dark public surface.
+            case name.startsWith('public/') || name === 'account/checkout':
                 return PublicLayout;
             case name.startsWith('auth/'):
                 return AuthLayout;

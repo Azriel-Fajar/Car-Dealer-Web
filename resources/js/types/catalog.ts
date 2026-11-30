@@ -49,6 +49,22 @@ export type CarDetail = CarCard & {
     } | null;
 };
 
+export type CarColor = CarDetail['colors'][number];
+
+export type ConfiguratorOption = {
+    id: number;
+    name: string;
+    description: string | null;
+    price: number;
+    image_url: string | null;
+};
+
+export type ConfiguratorOptionGroups = {
+    wheels: ConfiguratorOption[];
+    interior: ConfiguratorOption[];
+    package: ConfiguratorOption[];
+};
+
 export type CatalogSort = 'latest' | 'price_asc' | 'price_desc' | 'year_desc';
 
 export type CatalogFilters = {

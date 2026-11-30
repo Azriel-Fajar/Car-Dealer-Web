@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { simulateCredit } from './pricing';
+import { quoteConfiguration, simulateCredit } from './pricing';
 
 describe('simulateCredit', () => {
     it('matches the ruling fixture', () => {
@@ -18,5 +18,22 @@ describe('simulateCredit', () => {
         expect(r.downPayment).toBe(50_000_000);
         expect(r.interest).toBe(2_500_000);
         expect(r.monthlyInstallment).toBe(4_375_000);
+    });
+});
+
+describe('quoteConfiguration', () => {
+    it('matches the ruling fixture', () => {
+        expect(
+            quoteConfiguration(485_000_000, 7_500_000, [12_000_000, 3_500_000]),
+        ).toEqual({
+            basePrice: 485_000_000,
+            colorDelta: 7_500_000,
+            optionsTotal: 15_500_000,
+            total: 508_000_000,
+        });
+    });
+
+    it('equals base price without color or options', () => {
+        expect(quoteConfiguration(485_000_000, 0, []).total).toBe(485_000_000);
     });
 });

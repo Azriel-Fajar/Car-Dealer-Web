@@ -96,7 +96,7 @@ export default function CreditSimulator({
     );
 }
 
-function ChipGroup({
+export function ChipGroup({
     label,
     options,
     value,
