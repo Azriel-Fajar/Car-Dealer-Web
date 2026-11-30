@@ -52,7 +52,7 @@
 
 ## Progress (2026-11-30)
 
-**Status: Tasks 1–4 done and reviewed; paused before Task 5 at the user's request.** Green list after Task 4: pest 307/307, vp 44/44, types, check, pint, phpstan, build all pass. `docs/DOKUMENTASI.md` and `docs/FLOWCHART.md` are still Task 7.
+**Status: Tasks 1–7 implemented (inline, no subagents); green list passes (pest 347/347, vp 44/44, types, check, pint, phpstan, build). Browser end-to-end run on MariaDB (guest → register → checkout → order PM-2611-0002 → upload → waiting_verification; sales proof 200; other customer 403; no horizontal overflow at 375). Open: 5 car colors still lack photos (Wuling Binguo EV x3, Mazda CX-5 x2).** `docs/DOKUMENTASI.md` and `docs/FLOWCHART.md` are still Task 7.
 
 | Task | Status | Notes |
 |---|---|---|
@@ -60,9 +60,9 @@
 | 2 Pricing, status service, order code | Done, review clean | `OrderStatusHistory` no longer fills `status`; `record()` truncates notes to 255 chars. |
 | 3 Configurator | Done, review clean | Browser-checked at 375/1280. |
 | 4 Checkout + order placement | Done, review clean after 1 fix round | Unavailable car: sold_out → `cars.show`, draft/trashed → `cars.index`, same toast (so the toast is visible instead of a 404). |
-| 5 Order pages + proof upload | Not started | Replaces the Task 4 stub order page (see R2). |
-| 6 Wishlist | Not started | |
-| 7 Account overview, access, docs, e2e | Not started | |
+| 5 Order pages + proof upload | Done | Replaces the Task 4 stub order page (see R2). |
+| 6 Wishlist | Done | Detail visibility = published or sold_out. |
+| 7 Account overview, access, docs, e2e | Done | Docs updated. Factory `count()` collides on order code; tests loop `create()`. |
 
 **Execution rulings (added during Fase 4):**
 - R1: Task 3 created `routes/account.php` with a stub `checkout.show`, so the configurator redirect works before Task 4.
@@ -159,9 +159,9 @@
 - Produces: `GET /account/orders` name `account.orders.index` (own orders, latest first, 10/page; props `orders` paginated `OrderSummary = {code, car_name, color_name, status: {value, label, tone}, subtotal, created_at}`); `GET /account/orders/{order:code}` name `account.orders.show` (props `order: OrderDetail` = summary + `{booking_fee, payment_scheme, dp_amount, tenor_months, monthly_installment, delivery_method, showroom, delivery_address, notes, payment_due_at, options, timeline: {status, label, note, at}[], payments: {id, amount, bank_destination, sender_name, sender_bank, transfer_date, status, rejection_note, proof_url, created_at}[], rejection_note: string | null, can_upload: bool}`, `bank_accounts` from config); `POST /account/orders/{order:code}/payments` name `account.orders.payments.store`; `GET /payments/{payment}/proof` name `payments.proof`.
 - Produces policies: `OrderPolicy::view` / `uploadPayment` (owner; `uploadPayment` also requires `pending_payment`), `PaymentPolicy::viewProof` (owner or `isStaff()`). Registered via auto-discovery.
 
-- [ ] **Step 1:** `OrderPageTest`: owner sees index/show with timeline and bank accounts; other customer → 403 on show; `can_upload` true only in `pending_payment`; rejected payment's note surfaces as `rejection_note`. `PaymentProofTest`: valid jpg and pdf upload → payment `submitted`, amount = booking fee, file on fake `local` disk under `payments/{order_id}/`, order → `waiting_verification` with history row "Bukti transfer dikirim"; every Review Focus #4 case → error, no file, no row, status unchanged; upload on another customer's order → 403; proof route: owner 200 with inline disposition, sales and admin 200, other customer 403, guest → login; after a seeded rejected payment the order (back in `pending_payment`) accepts a new upload; 6th upload in a minute → toast error. RED → GREEN.
-- [ ] **Step 2:** UI: orders list (status pill, code, car, date, subtotal; empty state → "Jelajahi mobil"); order detail: header with code + pill, `PaymentInstructions` (booking fee big, bank cards with copy-to-clipboard button + toast "Nomor rekening disalin.", due time "Bayar sebelum {tanggal jam}"), rejection alert when present, `PaymentProofForm` (destination bank select, sender name, sender bank, date, file input with accepted types/size hint, client-side size check 2 MB), `OrderTimeline` (vertical, all seven statuses greyed beyond current; cancelled shows as terminal), payment history with proof link, order summary (car, color, options, scheme, delivery).
-- [ ] **Step 3:** Green list.
+- [x] **Step 1:** `OrderPageTest`: owner sees index/show with timeline and bank accounts; other customer → 403 on show; `can_upload` true only in `pending_payment`; rejected payment's note surfaces as `rejection_note`. `PaymentProofTest`: valid jpg and pdf upload → payment `submitted`, amount = booking fee, file on fake `local` disk under `payments/{order_id}/`, order → `waiting_verification` with history row "Bukti transfer dikirim"; every Review Focus #4 case → error, no file, no row, status unchanged; upload on another customer's order → 403; proof route: owner 200 with inline disposition, sales and admin 200, other customer 403, guest → login; after a seeded rejected payment the order (back in `pending_payment`) accepts a new upload; 6th upload in a minute → toast error. RED → GREEN.
+- [x] **Step 2:** UI: orders list (status pill, code, car, date, subtotal; empty state → "Jelajahi mobil"); order detail: header with code + pill, `PaymentInstructions` (booking fee big, bank cards with copy-to-clipboard button + toast "Nomor rekening disalin.", due time "Bayar sebelum {tanggal jam}"), rejection alert when present, `PaymentProofForm` (destination bank select, sender name, sender bank, date, file input with accepted types/size hint, client-side size check 2 MB), `OrderTimeline` (vertical, all seven statuses greyed beyond current; cancelled shows as terminal), payment history with proof link, order summary (car, color, options, scheme, delivery).
+- [x] **Step 3:** Green list.
 
 ### Task 6: Wishlist
 
@@ -172,9 +172,9 @@
 - Produces: `POST /wishlist/{car:slug}` name `wishlist.toggle`; `GET /account/wishlist` name `account.wishlist` (props `cars: CarCard[]`, visible cars only, latest saved first). Shared `auth.wishlist: number[]`.
 - Produces: `<WishlistButton carId slug className? />` (reads `auth`; guest → toast with login link; staff → renders nothing; customer → `router.post(toggle, {}, {preserveScroll: true, only: ['auth', 'cars']})`, optimistic fill).
 
-- [ ] **Step 1:** Tests: customer toggle adds then removes (one row max); draft/trashed car → 404; guest POST → redirect login; sales/admin POST → 403; shared prop lists ids for customer and `[]` for guest/staff; wishlist page lists only visible cars (a saved car later set to draft disappears). RED → GREEN.
-- [ ] **Step 2:** UI: ♡ on card (top-right, `aria-pressed`, label "Simpan ke wishlist"/"Hapus dari wishlist") and Detail hero; wishlist page uses the catalog grid with empty state.
-- [ ] **Step 3:** Green list.
+- [x] **Step 1:** Tests: customer toggle adds then removes (one row max); draft/trashed car → 404; guest POST → redirect login; sales/admin POST → 403; shared prop lists ids for customer and `[]` for guest/staff; wishlist page lists only visible cars (a saved car later set to draft disappears). RED → GREEN.
+- [x] **Step 2:** UI: ♡ on card (top-right, `aria-pressed`, label "Simpan ke wishlist"/"Hapus dari wishlist") and Detail hero; wishlist page uses the catalog grid with empty state.
+- [x] **Step 3:** Green list.
 
 ### Task 7: Account overview, tabs, access matrix, docs, end-to-end
 
@@ -184,10 +184,10 @@
 - Consumes: everything above.
 - Produces: `GET /account` props `active_orders: OrderSummary[]` (not completed/cancelled, max 3, latest first, each with `timeline` of its last 3 entries), `wishlist_count: int`.
 
-- [ ] **Step 1:** `AccountAccessTest` (spec role table, Fase 4 rows): data-provider over every new route × guest/customer/sales/admin — guest → login redirect for account/checkout/wishlist/proof, customer 200/302 where owner, sales/admin 403 on `/account*`, `/checkout`, `/wishlist/*`; configurator GET open to all four. Overview shows only the user's active orders. RED → GREEN.
-- [ ] **Step 2:** UI: overview card "Pesanan aktif" lists active orders (pill + mini timeline + link) or the existing empty state; wishlist count card; test drive card unchanged. Tabs Ringkasan · Pesanan · Wishlist · Pengaturan with active state for nested order pages.
-- [ ] **Step 3:** Docs: DOKUMENTASI (tables, status machine, pricing formula, routes, policies, private proof storage, rate limiters, how to test the flow) and FLOWCHART (Mermaid: checkout flow with login round-trip, order status state diagram, upload sequence).
-- [ ] **Step 4:** Browser end-to-end on MariaDB: guest configures seeded car → Checkout → register → back on checkout with same config → credit + pickup → order page → copy rekening → upload a jpg → status "Menunggu Verifikasi" and timeline updated; log in as sales and open the proof URL (200); log in as a second customer and open the first order URL (403). Check phpMyAdmin: `configurations`, `orders`, `order_status_histories`, `payments` rows, proof file under `storage/app/private/payments/`. 375 and 1280 px, no console errors.
+- [x] **Step 1:** `AccountAccessTest` (spec role table, Fase 4 rows): data-provider over every new route × guest/customer/sales/admin — guest → login redirect for account/checkout/wishlist/proof, customer 200/302 where owner, sales/admin 403 on `/account*`, `/checkout`, `/wishlist/*`; configurator GET open to all four. Overview shows only the user's active orders. RED → GREEN.
+- [x] **Step 2:** UI: overview card "Pesanan aktif" lists active orders (pill + mini timeline + link) or the existing empty state; wishlist count card; test drive card unchanged. Tabs Ringkasan · Pesanan · Wishlist · Pengaturan with active state for nested order pages.
+- [x] **Step 3:** Docs: DOKUMENTASI (tables, status machine, pricing formula, routes, policies, private proof storage, rate limiters, how to test the flow) and FLOWCHART (Mermaid: checkout flow with login round-trip, order status state diagram, upload sequence).
+- [x] **Step 4:** Browser end-to-end on MariaDB: guest configures seeded car → Checkout → register → back on checkout with same config → credit + pickup → order page → copy rekening → upload a jpg → status "Menunggu Verifikasi" and timeline updated; log in as sales and open the proof URL (200); log in as a second customer and open the first order URL (403). Check phpMyAdmin: `configurations`, `orders`, `order_status_histories`, `payments` rows, proof file under `storage/app/private/payments/`. 375 and 1280 px, no console errors.
 - [ ] **Step 5:** Green list, then print `git status --short` and the commit block:
   ```powershell
   git add -A

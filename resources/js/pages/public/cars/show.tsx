@@ -20,6 +20,7 @@ import CreditSimulator from '@/components/public/credit-simulator';
 import type { CreditConfig } from '@/components/public/credit-simulator';
 import HotspotViewer from '@/components/public/hotspot-viewer';
 import PriceMeter from '@/components/public/price-meter';
+import WishlistButton from '@/components/public/wishlist-button';
 import SectionLabel from '@/components/public/section-label';
 import { Button } from '@/components/ui/button';
 import { formatRupiah, formatRupiahShort } from '@/lib/format';
@@ -188,6 +189,10 @@ export default function CarShow({ car, similar, credit }: Props) {
                                     </Button>
                                 )}
                                 <CompareToggle car={car} />
+                                <WishlistButton
+                                    carId={car.id}
+                                    slug={car.slug}
+                                />
                             </div>
                         </div>
                     </div>

@@ -6,6 +6,7 @@ import {
     useCompareTray,
 } from '@/components/public/compare-tray';
 import PriceMeter from '@/components/public/price-meter';
+import WishlistButton from '@/components/public/wishlist-button';
 import { formatRupiah, formatRupiahShort } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import cars from '@/routes/cars';
@@ -89,6 +90,11 @@ export default function CarCard({
                         </span>
                     )}
                 </div>
+                <WishlistButton
+                    carId={car.id}
+                    slug={car.slug}
+                    className="absolute right-3 bottom-3"
+                />
             </div>
 
             <div

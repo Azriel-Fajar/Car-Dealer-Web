@@ -34,3 +34,21 @@ export function formatRupiahShort(amount: number): string {
 
     return `${sign(rounded)}Rp ${text} ${unit === 1_000_000_000 ? 'M' : 'jt'}`;
 }
+
+export function formatDateTime(iso: string): string {
+    return new Intl.DateTimeFormat('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    }).format(new Date(iso));
+}
+
+export function formatDate(date: string): string {
+    return new Intl.DateTimeFormat('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    }).format(new Date(date));
+}

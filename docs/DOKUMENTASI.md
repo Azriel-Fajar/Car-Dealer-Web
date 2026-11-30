@@ -193,9 +193,9 @@ Untuk permintaan JSON, respons berisi `{"two_factor": false, "redirect": "<url>"
 
 `EnsureUserIsActive` ditambahkan ke grup middleware `web` (`bootstrap/app.php`). Pada setiap request, bila pengguna login tetapi `is_active = false`, ia di-logout, session di-invalidate dan token CSRF diregenerasi, lalu diarahkan ke `/login` dengan pesan di field `email` (untuk request JSON: 403 dengan pesan yang sama). Ini menutup kasus akun dinonaktifkan saat session, cookie remember-me, atau login passkey masih aktif.
 
-### Konfigurasi mobil guest di session _(Direncanakan — Fase 4)_
+### Konfigurasi mobil guest di session _(Fase 4, sudah berjalan)_
 
-Konfigurasi mobil (warna, velg, interior, paket) yang dibuat guest di configurator disimpan di session sehingga tetap utuh setelah login/registrasi lalu kembali ke checkout. Belum ada kodenya di Fase 1.
+`POST /cars/{slug}/configure` (publik, limiter `configurations` 20 per menit per IP) memvalidasi pilihan, menyimpan baris `configurations` (`user_id` null untuk guest) beserta `configuration_option` (harga di-snapshot), lalu menaruh id-nya di session `checkout.configuration_id` dan mengarahkan ke `/checkout`. `/checkout` berada di balik `auth` + `role:customer`, jadi Laravel mencatat `url.intended = /checkout`, guest login atau registrasi, lalu kembali ke checkout dengan konfigurasi yang sama. Pada `GET /checkout` konfigurasi tanpa pemilik di-claim oleh customer yang login; milik orang lain menghasilkan 404; akun staf tidak pernah mendarat di checkout (403 di `/checkout`, `/dashboard` setelah login).
 
 ## Role & Hak Akses
 
@@ -297,32 +297,43 @@ Migrasi `2026_11_25_000001_create_inquiries_table` (jalan di SQLite untuk test d
 
 Enum baru (keduanya memakai `HasOptions`): `InquiryService` = `buy` (Pembelian), `credit` (Kredit), `trade_in` (Servis & Trade-in), `test_drive` (Test Drive), `other` (Lainnya); `InquiryStatus` = `new` (Baru), `replied` (Dibalas). Hanya `name`, `email`, `phone`, `service`, `message` yang `$fillable`; `status` dan `handled_by` tidak mass-assignable. Pengelolaan inquiry oleh staf menyusul di Fase 5.
 
+### Tabel order & wishlist (Fase 4, sesuai implementasi)
+
+Semua kolom uang bertipe `unsignedBigInteger` (rupiah). Migrasi berjalan di SQLite (test) dan MariaDB 10.4.
+
+| Tabel                    | Kolom penting                                                                                                                                                                                                                                                                                                                 | Catatan                                                                                       |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `configurations`         | user_id? (nullOnDelete), car_id (cascade), car_color_id? (nullOnDelete), total_price                                                                                                                                                                                                                                          | Guest memakai `user_id` null sampai di-claim di checkout                                      |
+| `configuration_option`   | configuration_id, car_option_id (cascade), price (snapshot)                                                                                                                                                                                                                                                                   | Pasangan unik                                                                                 |
+| `wishlists`              | user_id, car_id (cascade)                                                                                                                                                                                                                                                                                                     | Pasangan unik                                                                                 |
+| `orders`                 | code unik (`PM-{yymm}-{seq4}`), user_id, configuration_id (unik, restrict), car_name, color_name, subtotal, booking_fee, payment_scheme (cash/credit), dp_amount?, tenor_months?, monthly_installment?, delivery_method (pickup/delivery), showroom_id?, delivery_address?, status (index), payment_due_at, sales_id?, notes? | `code` jadi route key; urutan bulanan dibuat di dalam transaksi dengan `lockForUpdate`        |
+| `order_status_histories` | order_id (cascade), status, note (maks 255), changed_by? (nullOnDelete)                                                                                                                                                                                                                                                       | Satu baris per perubahan status, termasuk pembuatan ("Pesanan dibuat")                        |
+| `payments`               | order_id (cascade), type, amount, bank_destination, sender_name, sender_bank, transfer_date, proof_path, status, verified_by?, verified_at?, rejection_note?                                                                                                                                                                  | `amount`, `type`, `status` selalu di-set server; `proof_path` menunjuk disk `local` (private) |
+
+Enum (semua `HasOptions`): `OrderStatus` (`pending_payment` Menunggu Pembayaran, `waiting_verification` Menunggu Verifikasi, `booking_paid` Booking Lunas, `processing` Diproses, `ready` Unit Siap, `completed` Selesai, `cancelled` Dibatalkan; `tone()` untuk warna pill), `PaymentStatus`, `PaymentType`, `PaymentScheme`, `DeliveryMethod`.
+
+Rumus harga (hanya dihitung server oleh `App\Services\PricingService`; `quoteConfiguration` di `resources/js/lib/pricing.ts` hanya untuk pratinjau): `total = base_price + color.price_delta + sum(option.price)`. Contoh: 485.000.000 + 7.500.000 + 12.000.000 + 3.500.000 = 508.000.000. Total dari klien diabaikan.
+
 ### Tabel lain dari spesifikasi
 
 Tabel di bawah belum dibuat. ERD lengkap ada di [FLOWCHART.md](FLOWCHART.md#erd).
 
-| Tabel                    | Kolom penting                                                                                                                                                                                                                                                                                       | Fase         |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| `configurations`         | user_id?, car_id, car_color_id, total_price                                                                                                                                                                                                                                                         | _(Fase 4)_   |
-| `configuration_option`   | configuration_id, car_option_id, price (snapshot)                                                                                                                                                                                                                                                   | _(Fase 4)_   |
-| `wishlists`              | user_id, car_id (pasangan unik)                                                                                                                                                                                                                                                                     | _(Fase 4)_   |
-| `orders`                 | code (mis. `PM-2611-0001`), user_id, configuration_id, snapshot nama mobil/warna, subtotal, booking_fee, payment_scheme (cash/credit), dp_amount?, tenor_months?, monthly_installment?, delivery_method (pickup/delivery), showroom_id, delivery_address?, status, payment_due_at, sales_id?, notes | _(Fase 4)_   |
-| `order_status_histories` | order_id, status, note, changed_by                                                                                                                                                                                                                                                                  | _(Fase 4/5)_ |
-| `payments`               | order_id, type (booking_fee/remaining), amount, bank_destination, sender_name, sender_bank, transfer_date, proof_path (jpg/png/pdf, maks 2 MB), status (submitted/approved/rejected), verified_by?, verified_at?, rejection_note?                                                                   | _(Fase 4/5)_ |
-| `test_drives`            | user_id, car_id, showroom_id, scheduled_at, status (requested/confirmed/completed/cancelled), sales_id?, notes                                                                                                                                                                                      | _(Fase 5)_   |
-| `ai_chat_logs`           | user_id?, ip_hash, session_id_hash, question, reply_excerpt, recommended_car_ids JSON, prompt_tokens, completion_tokens, status, block_reason?, created_at                                                                                                                                          | _(Fase 6)_   |
-| `settings`               | key, value (mis. `ai_advisor_enabled`, `ai_daily_token_budget`)                                                                                                                                                                                                                                     | _(Fase 6)_   |
+| Tabel          | Kolom penting                                                                                                                                              | Fase       |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `test_drives`  | user_id, car_id, showroom_id, scheduled_at, status (requested/confirmed/completed/cancelled), sales_id?, notes                                             | _(Fase 5)_ |
+| `ai_chat_logs` | user_id?, ip_hash, session_id_hash, question, reply_excerpt, recommended_car_ids JSON, prompt_tokens, completion_tokens, status, block_reason?, created_at | _(Fase 6)_ |
+| `settings`     | key, value (mis. `ai_advisor_enabled`, `ai_daily_token_budget`)                                                                                            | _(Fase 6)_ |
 
 ## Workflow Bisnis & State Machine
 
-Ringkasan per role (detail visual di [FLOWCHART.md](FLOWCHART.md)). Semua alur di bawah adalah rencana kecuali login dan redirect per role.
+Ringkasan per role (detail visual di [FLOWCHART.md](FLOWCHART.md)). Alur guest sampai upload bukti transfer sudah berjalan (Fase 4); alur staf (verifikasi, proses order) dan test drive adalah rencana Fase 5.
 
-- **Guest ke customer** ([diagram](FLOWCHART.md#alur-guest--customer)) (Fase 3 sudah berjalan sampai katalog, detail, compare, dan kontak; configure dan checkout _(Direncanakan — Fase 4)_): menjelajah katalog, filter, compare; configure mobil (disimpan di session); checkout memaksa login/registrasi lalu kembali ke checkout; isi kontak, skema bayar (cash atau kredit dengan DP dan tenor), pickup atau delivery; order dibuat dengan status `pending_payment`; transfer booking fee lalu upload bukti, status menjadi `waiting_verification`; setelah sales approve menjadi `booking_paid`, bila ditolak customer upload ulang; customer memantau timeline di `/account`.
+- **Guest ke customer** ([diagram](FLOWCHART.md#alur-guest--customer)) (sudah berjalan sampai upload bukti transfer; approve/reject oleh sales _(Direncanakan — Fase 5)_): menjelajah katalog, filter, compare; configure mobil (disimpan di session); checkout memaksa login/registrasi lalu kembali ke checkout; isi kontak, skema bayar (cash atau kredit dengan DP dan tenor), pickup atau delivery; order dibuat dengan status `pending_payment`; transfer booking fee lalu upload bukti, status menjadi `waiting_verification`; setelah sales approve menjadi `booking_paid`, bila ditolak customer upload ulang; customer memantau timeline di `/account`.
 - **Sales** ([diagram](FLOWCHART.md#verifikasi-pembayaran--proses-order-sales)) _(Direncanakan — Fase 5)_: antrean Verifikasi Pembayaran (approve/reject dengan alasan), assign order `booking_paid` ke diri sendiri, `processing`, `ready`, catat pelunasan manual, `completed`; kelola test drive dan balas inquiry.
 - **Admin** ([diagram](FLOWCHART.md#alur-admin)): master data (Brand, Kategori, Showroom, Pengguna, Mobil) sudah berjalan di Fase 2: mobil dibuat sebagai `draft`, ditambah foto dan warna, baru boleh `published`. Semua yang bisa sales, laporan, dan kontrol AI Advisor menyusul _(Direncanakan — Fase 5/6)_.
 - **Test drive** ([diagram](FLOWCHART.md#booking-test-drive)) _(Direncanakan — Fase 5)_: customer memilih showroom dan slot, sales mengonfirmasi, menjadwal ulang, atau menyelesaikan.
-- **Status order** ([diagram](FLOWCHART.md#state-diagram-status-order)) _(Direncanakan — Fase 4/5)_: `pending_payment` ke `waiting_verification` ke `booking_paid` ke `processing` ke `ready` ke `completed`. Reject pembayaran mengembalikan ke `pending_payment`. Transisi hanya lewat `OrderStatusService` yang menulis `order_status_histories`. Edge `cancelled` pada diagram masih draf dan difinalisasi di Fase 4/5.
-- **Status pembayaran** ([diagram](FLOWCHART.md#state-diagram-status-pembayaran)) _(Direncanakan — Fase 4/5)_: `submitted` menjadi `approved` atau `rejected`.
+- **Status order** ([diagram](FLOWCHART.md#state-diagram-status-order)) _(mesin status Fase 4; UI staf Fase 5)_: `pending_payment` → `waiting_verification` | `cancelled`; `waiting_verification` → `booking_paid` | `pending_payment` (reject) | `cancelled`; `booking_paid` → `processing` | `cancelled`; `processing` → `ready` | `cancelled`; `ready` → `completed` | `cancelled`; `completed` dan `cancelled` final. Transisi hanya lewat `OrderStatusService::transition` (transaksi, validasi `ALLOWED`, melempar `InvalidOrderTransition`) yang menulis `order_status_histories`. Fase 4 memakai pembuatan dan `pending_payment` → `waiting_verification`.
+- **Status pembayaran** ([diagram](FLOWCHART.md#state-diagram-status-pembayaran)): `submitted` dibuat di Fase 4; `approved` atau `rejected` oleh sales _(Direncanakan — Fase 5)_.
 - **Autentikasi** ([diagram](FLOWCHART.md#sequence-autentikasi--session)): sudah berjalan di Fase 1.
 
 ## Daftar Route
@@ -331,27 +342,37 @@ Sumber: `php artisan route:list --except-vendor` (route aplikasi) dan route Fort
 
 ### Route aplikasi
 
-| Method   | URL                              | Name                                    | Middleware                            | Role                                                |
-| -------- | -------------------------------- | --------------------------------------- | ------------------------------------- | --------------------------------------------------- |
-| GET      | `/`                              | `home`                                  | -                                     | Publik                                              |
-| GET      | `/cars`                          | `cars.index`                            | -                                     | Publik                                              |
-| GET      | `/cars/{car:slug}`               | `cars.show`                             | -                                     | Publik                                              |
-| GET      | `/compare`                       | `compare`                               | -                                     | Publik                                              |
-| GET      | `/contact`                       | `contact`                               | -                                     | Publik                                              |
-| POST     | `/contact`                       | `contact.store`                         | `throttle:inquiries`                  | Publik                                              |
-| GET      | `/home`                          | `role-home`                             | `auth`                                | Semua role login (redirect sesuai role)             |
-| GET      | `/account`                       | `account`                               | `auth`, `role:customer`               | customer                                            |
-| GET      | `/dashboard`                     | `dashboard`                             | `auth`, `role:admin,sales`            | admin, sales                                        |
-| ANY      | `/settings`                      | -                                       | `auth`                                | Semua role login (redirect ke `/settings/profile`)  |
-| GET      | `/settings/profile`              | `profile.edit`                          | `auth`                                | Semua role login                                    |
-| PATCH    | `/settings/profile`              | `profile.update`                        | `auth`                                | Semua role login                                    |
-| DELETE   | `/settings/profile`              | `profile.destroy`                       | `auth`, `verified`                    | Semua role login                                    |
-| GET      | `/settings/security`             | `security.edit`                         | `auth`, `verified`, `RequirePassword` | Semua role login                                    |
-| PUT      | `/settings/password`             | `user-password.update`                  | `auth`, `verified`, `throttle:6,1`    | Semua role login                                    |
-| GET      | `/settings/appearance`           | `appearance.edit`                       | `auth`, `verified`                    | Semua role login                                    |
-| GET      | `/.well-known/passkey-endpoints` | `well-known.passkeys`                   | -                                     | Publik                                              |
-| GET      | `/up`                            | -                                       | -                                     | Publik (health check)                               |
-| GET, PUT | `/storage/{path}`                | `storage.local`, `storage.local.upload` | -                                     | Dilindungi signed URL (disk `local` bawaan Laravel) |
+| Method   | URL                                     | Name                                    | Middleware                                         | Role                                                |
+| -------- | --------------------------------------- | --------------------------------------- | -------------------------------------------------- | --------------------------------------------------- |
+| GET      | `/`                                     | `home`                                  | -                                                  | Publik                                              |
+| GET      | `/cars`                                 | `cars.index`                            | -                                                  | Publik                                              |
+| GET      | `/cars/{car:slug}`                      | `cars.show`                             | -                                                  | Publik                                              |
+| GET      | `/compare`                              | `compare`                               | -                                                  | Publik                                              |
+| GET      | `/contact`                              | `contact`                               | -                                                  | Publik                                              |
+| POST     | `/contact`                              | `contact.store`                         | `throttle:inquiries`                               | Publik                                              |
+| GET      | `/home`                                 | `role-home`                             | `auth`                                             | Semua role login (redirect sesuai role)             |
+| GET      | `/account`                              | `account`                               | `auth`, `role:customer`                            | customer                                            |
+| GET      | `/cars/{car:slug}/configure`            | `cars.configure`                        | -                                                  | Publik (hanya mobil `published`)                    |
+| POST     | `/cars/{car:slug}/configure`            | `cars.configure.store`                  | `throttle:configurations`                          | Publik                                              |
+| GET      | `/checkout`                             | `checkout.show`                         | `auth`, `role:customer`                            | customer                                            |
+| POST     | `/checkout`                             | `checkout.store`                        | `auth`, `role:customer`                            | customer                                            |
+| GET      | `/account/orders`                       | `account.orders.index`                  | `auth`, `role:customer`                            | customer (pesanan sendiri)                          |
+| GET      | `/account/orders/{order:code}`          | `account.orders.show`                   | `auth`, `role:customer`                            | customer pemilik (policy `view`)                    |
+| POST     | `/account/orders/{order:code}/payments` | `account.orders.payments.store`         | `auth`, `role:customer`, `throttle:payment-proofs` | customer pemilik, status `pending_payment`          |
+| GET      | `/account/wishlist`                     | `account.wishlist`                      | `auth`, `role:customer`                            | customer                                            |
+| POST     | `/wishlist/{car:slug}`                  | `wishlist.toggle`                       | `auth`, `role:customer`                            | customer (mobil `published` atau `sold_out`)        |
+| GET      | `/payments/{payment}/proof`             | `payments.proof`                        | `auth`                                             | pemilik order atau staf (policy `viewProof`)        |
+| GET      | `/dashboard`                            | `dashboard`                             | `auth`, `role:admin,sales`                         | admin, sales                                        |
+| ANY      | `/settings`                             | -                                       | `auth`                                             | Semua role login (redirect ke `/settings/profile`)  |
+| GET      | `/settings/profile`                     | `profile.edit`                          | `auth`                                             | Semua role login                                    |
+| PATCH    | `/settings/profile`                     | `profile.update`                        | `auth`                                             | Semua role login                                    |
+| DELETE   | `/settings/profile`                     | `profile.destroy`                       | `auth`, `verified`                                 | Semua role login                                    |
+| GET      | `/settings/security`                    | `security.edit`                         | `auth`, `verified`, `RequirePassword`              | Semua role login                                    |
+| PUT      | `/settings/password`                    | `user-password.update`                  | `auth`, `verified`, `throttle:6,1`                 | Semua role login                                    |
+| GET      | `/settings/appearance`                  | `appearance.edit`                       | `auth`, `verified`                                 | Semua role login                                    |
+| GET      | `/.well-known/passkey-endpoints`        | `well-known.passkeys`                   | -                                                  | Publik                                              |
+| GET      | `/up`                                   | -                                       | -                                                  | Publik (health check)                               |
+| GET, PUT | `/storage/{path}`                       | `storage.local`, `storage.local.upload` | -                                                  | Dilindungi signed URL (disk `local` bawaan Laravel) |
 
 Di lingkungan dev juga terdaftar `GET /_inertia/devtools/entries` dan `/_inertia/devtools/entries/{id}` dari paket Inertia DevTools.
 
@@ -492,6 +513,19 @@ Fixture yang direproduksi kedua sisi: harga 485.000.000, DP 30%, tenor 36, bunga
 
 **Preloader dan transisi.** Preloader tampil sekali per sesi browser (`sessionStorage` `pm-preloaded`) dan dilewati pada `prefers-reduced-motion`. Karena aplikasi di-SSR, overlay selalu dirender (server dan klien sama); skrip inline di `<head>` `app.blade.php` menambah kelas `html.pm-preloaded` pada kunjungan ulang dan CSS menyembunyikan `[data-preloader]` sebelum cat pertama. Failsafe CSS murni menyembunyikan overlay setelah 4 detik bila JS tidak jalan. Tirai transisi halaman (`page-transition.tsx`) hanya muncul pada kunjungan GET Inertia ke path berbeda di origin yang sama, tanpa `only`/`except`, dengan `preserveState === false`, dan bukan prefetch; jadi filter katalog, urut, paginasi, hapus mobil dari Compare, dan kirim form tidak memunculkannya. Tirai juga tidak muncul selama preloader ada atau pada reduced motion. Kursor "Lihat" (`cursor-follower.tsx`) hanya pada `(hover: hover) and (pointer: fine)`; tombol magnetic memakai atribut `data-magnetic` dan `magnetic()` di dalam `useGsapContext` + `matchMedia`.
 
+### Halaman customer dan configurator (Fase 4, sudah ada)
+
+| Halaman                  | Komponen                | Layout          | Isi                                                                                                   |
+| ------------------------ | ----------------------- | --------------- | ----------------------------------------------------------------------------------------------------- |
+| `/cars/{slug}/configure` | `public/cars/configure` | `PublicLayout`  | Warna, velg, interior, paket, harga langsung, ringkasan sticky                                        |
+| `/checkout`              | `account/checkout`      | `PublicLayout`  | Empat langkah: kontak, skema bayar (simulasi kredit), pengiriman, review                              |
+| `/account`               | `account/index`         | `AccountLayout` | Pesanan aktif (maks 3, mini timeline), jumlah wishlist, placeholder test drive                        |
+| `/account/orders`        | `account/orders/index`  | `AccountLayout` | Daftar pesanan dengan pill status, 10 per halaman                                                     |
+| `/account/orders/{code}` | `account/orders/show`   | `AccountLayout` | Instruksi bayar (salin rekening), form bukti transfer, riwayat pembayaran, ringkasan, timeline status |
+| `/account/wishlist`      | `account/wishlist`      | `AccountLayout` | Grid mobil tersimpan                                                                                  |
+
+Tab akun: Ringkasan, Pesanan, Wishlist, Pengaturan. Tombol hati (`WishlistButton`) ada di kartu mobil dan halaman detail; guest mendapat toast dengan tautan login, staf tidak melihatnya.
+
 ### Halaman dashboard master data (Fase 2, sudah ada)
 
 Semua halaman di bawah hanya untuk admin (`role:admin`); sales mendapat 403 dan grup menu "Master Data" di sidebar (termasuk "Mobil") disembunyikan untuk sales. Setiap halaman memakai komponen bersama di `resources/js/components/dashboard/` (tabel dalam `overflow-x-auto`, toolbar cari dan filter, dialog konfirmasi hapus, paginasi 10 per halaman) dan toast sukses atau galat berbahasa Indonesia lewat `Inertia::flash('toast', ...)`.
@@ -616,12 +650,23 @@ Pipeline lengkap 14 gerbang ada di [FLOWCHART.md](FLOWCHART.md#pipeline-ai-advis
 | Inquiry                     | Honeypot `website`, limiter `inquiries` 3 per menit dan 20 per hari per IP, validasi `InquiryRequest` (maks 2000 karakter), `status` dan `handled_by` tidak mass-assignable, teks dirender sebagai teks biasa |
 | Peta                        | Tile OSM dengan atribusi; belum ada CSP sehingga tidak ada perubahan header                                                                                                                                   |
 
+### Ditambahkan di Fase 4 (configurator, checkout, order)
+
+| Kontrol                    | Detail                                                                                                                                                                                                                                                                                                                                                                                            |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Harga hanya dari server    | `PricingService` menghitung ulang; `total_price` dari klien diabaikan; warna atau opsi milik mobil lain, dua velg, atau id tak dikenal menghasilkan 422                                                                                                                                                                                                                                           |
+| Kepemilikan order          | `OrderPolicy::view` (pemilik) dan `uploadPayment` (pemilik dan `pending_payment`); order orang lain 403; konfigurasi milik orang lain 404                                                                                                                                                                                                                                                         |
+| Satu order per konfigurasi | `orders.configuration_id` unik; submit ganda atau back-resubmit diarahkan ke order yang ada; mobil yang tidak lagi tayang menghasilkan toast "Mobil ini sudah tidak tersedia." tanpa order                                                                                                                                                                                                        |
+| Upload bukti transfer      | `file`, `mimes:jpg,jpeg,png,pdf`, `max:2048` (isi file di-sniff, `.php` bernama `.jpg` ditolak); bank tujuan harus dari `config('dealer.bank_accounts')`; tanggal antara tanggal order dan hari ini; nama file acak di `payments/{order_id}` pada disk `local` (private); `amount`, `type`, `status` di-set server; order di-lock selama transaksi; limiter `payment-proofs` 5 per menit per user |
+| Akses bukti                | `GET /payments/{payment}/proof` memakai `PaymentPolicy::viewProof` (pemilik atau staf), respons `inline` dengan `X-Content-Type-Options: nosniff`; berkas tidak pernah ada di `public/`                                                                                                                                                                                                           |
+| Mass assignment            | `status`, `user_id`, `code`, kolom uang, dan `verified_*` tidak `$fillable`; semuanya di-set eksplisit di service                                                                                                                                                                                                                                                                                 |
+| Wishlist                   | Hanya customer (staf 403, guest ke login), hanya mobil terlihat                                                                                                                                                                                                                                                                                                                                   |
+
 ### Direncanakan
 
 - Content-Security-Policy (`script-src 'self'` dan domain Turnstile) _(Fase 6)_.
-- Upload bukti transfer: `mimes` jpg/png/pdf, ukuran maksimum 2 MB, nama file acak, disk private dengan route ber-policy _(Fase 4)_.
 - Cloudflare Turnstile untuk form publik dan chatbot _(Fase 6)_. Honeypot dan limiter form inquiry sudah ada (Fase 3).
-- Policies kepemilikan data dan feature test untuk setiap baris matriks hak akses _(Fase 4+)_.
+- Policies dan feature test untuk area staf (verifikasi pembayaran, kelola order) _(Fase 5)_.
 
 ### Wajib di produksi
 
@@ -684,7 +729,24 @@ Cakupan test:
 | `resources/js/lib/{pricing,query,compare-tray}.test.ts`         | Padanan TypeScript rumus kredit, normalisasi query, aturan tray                                                                                                                                                            |
 | `resources/js/lib/motion/page-transition.test.ts`               | Aturan kapan tirai transisi boleh tampil                                                                                                                                                                                   |
 
-Test yang direncanakan (akses per baris matriks, `PricingService`, `CreditSimulator`, transisi status, upload bukti, dataset `AdvisorInputFilter`, dll.) _(Direncanakan — Fase 4 s.d. 6)_.
+Cakupan Fase 4:
+
+| File                                                                      | Mencakup                                                                                                              |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `tests/Feature/Orders/{Schema,PricingService,OrderStatusService}Test.php` | Skema dan FK, rumus harga, semua edge status valid dan invalid, kode order bulanan                                    |
+| `tests/Feature/Public/ConfiguratorTest.php`                               | Konfigurator guest, payload ter-tamper, limiter                                                                       |
+| `tests/Feature/Account/CheckoutTest.php`                                  | Round-trip login dan registrasi, staf ditolak, order tunai dan kredit, validasi, submit ganda, mobil tidak tayang     |
+| `tests/Feature/Account/OrderPageTest.php`                                 | Daftar dan detail order, timeline, `can_upload`, catatan penolakan, 403 order orang lain                              |
+| `tests/Feature/Account/PaymentProofTest.php`                              | Upload valid (jpg, pdf), semua kasus upload buruk, status salah, order orang lain, upload ulang, limiter, akses bukti |
+| `tests/Feature/Account/WishlistTest.php`                                  | Toggle, 404 draft dan terhapus, guest dan staf, prop `auth.wishlist`, halaman wishlist                                |
+| `tests/Feature/Account/AccountAccessTest.php`                             | Matriks route × role Fase 4, ringkasan akun (pesanan aktif maks 3 dengan timeline)                                    |
+| `resources/js/lib/pricing.test.ts`                                        | `quoteConfiguration` dengan fixture 508 juta                                                                          |
+
+Catatan: PHP CLI tidak punya ekstensi GD, jadi `UploadedFile::fake()->image()` tidak dipakai; test memakai `create(..., 'image/jpeg')`, dan berkas asli untuk kasus sniffing isi file.
+
+Cara menguji alur manual (dev, MariaDB): jalankan `composer run dev`, buka `/cars`, pilih mobil, Konfigurasi, Checkout, daftar akun baru, isi checkout (kredit dan pickup), salin nomor rekening, unggah JPG pada halaman pesanan sehingga status menjadi "Menunggu Verifikasi". Login sebagai `sales@pemecut.test` dan buka URL bukti (200); login sebagai customer lain dan buka URL pesanan tadi (403). Berkas bukti ada di `storage/app/private/payments/`.
+
+Test yang direncanakan (verifikasi pembayaran staf, `AdvisorInputFilter`, dll.) _(Direncanakan — Fase 5 s.d. 6)_.
 
 ## Deploy
 

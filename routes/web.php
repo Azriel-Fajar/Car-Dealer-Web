@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Account\AccountController;
+use App\Http\Controllers\PaymentProofController;
 use App\Http\Controllers\Public\CarCatalogController;
 use App\Http\Controllers\Public\CarDetailController;
 use App\Http\Controllers\Public\CompareController;
@@ -23,7 +25,9 @@ Route::post('/contact', [ContactController::class, 'store'])->middleware('thrott
 
 Route::get('/home', RoleHomeController::class)->middleware('auth')->name('role-home');
 
-Route::inertia('/account', 'account/index')->middleware(['auth', 'role:customer'])->name('account');
+Route::get('/account', [AccountController::class, 'index'])->middleware(['auth', 'role:customer'])->name('account');
+
+Route::get('/payments/{payment}/proof', PaymentProofController::class)->middleware('auth')->name('payments.proof');
 
 Route::inertia('/dashboard', 'dashboard/index')->middleware(['auth', 'role:admin,sales'])->name('dashboard');
 

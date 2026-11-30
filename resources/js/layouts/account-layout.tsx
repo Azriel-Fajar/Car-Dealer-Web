@@ -6,6 +6,8 @@ import { useCurrentUrl } from '@/hooks/use-current-url';
 import { usePublicSurface } from '@/hooks/use-public-surface';
 import { cn } from '@/lib/utils';
 import { account, logout } from '@/routes';
+import { wishlist } from '@/routes/account';
+import { index as ordersIndex } from '@/routes/account/orders';
 import { edit } from '@/routes/profile';
 import type { BreadcrumbItem } from '@/types';
 
@@ -28,6 +30,16 @@ export default function AccountLayout({
             title: 'Ringkasan',
             href: account(),
             active: isCurrentUrl(account()),
+        },
+        {
+            title: 'Pesanan',
+            href: ordersIndex(),
+            active: currentUrl.startsWith('/account/orders'),
+        },
+        {
+            title: 'Wishlist',
+            href: wishlist(),
+            active: currentUrl.startsWith('/account/wishlist'),
         },
         {
             title: 'Pengaturan',

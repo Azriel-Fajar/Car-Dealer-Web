@@ -1,6 +1,6 @@
 # Flowchart & Diagram — Pemecut Motors
 
-Diagram di bawah ditulis dengan Mermaid, sehingga tampil otomatis di GitHub, dan akan diekspor ke PNG/SVG untuk laporan di Fase 7. Ini adalah draf Fase 3: yang sudah berjalan adalah alur autentikasi, arsitektur dasar, skema katalog dan inquiries, alur admin untuk master data mobil, serta penjelajahan guest (Beranda, Katalog, Detail, Compare, Kontak) dan sequence inquiry, sisanya adalah rencana dari spesifikasi dan akan diperbarui di akhir setiap fase. Penjelasan teknis ada di [DOKUMENTASI.md](DOKUMENTASI.md).
+Diagram di bawah ditulis dengan Mermaid, sehingga tampil otomatis di GitHub, dan akan diekspor ke PNG/SVG untuk laporan di Fase 7. Ini adalah draf yang diperbarui sampai Fase 4: yang sudah berjalan adalah alur autentikasi, arsitektur dasar, skema katalog dan inquiries, alur admin untuk master data mobil, serta penjelajahan guest (Beranda, Katalog, Detail, Compare, Kontak) dan sequence inquiry, sisanya adalah rencana dari spesifikasi dan akan diperbarui di akhir setiap fase. Penjelasan teknis ada di [DOKUMENTASI.md](DOKUMENTASI.md).
 
 ## Alur Guest → Customer
 
@@ -154,8 +154,43 @@ stateDiagram-v2
     completed --> [*]
     cancelled --> [*]
     note right of cancelled
-        Draf, final di Fase 4/5
+        Final di Fase 4 (OrderStatusService::ALLOWED)
     end note
+```
+
+## Sequence Checkout & Upload Bukti (Fase 4)
+
+```mermaid
+sequenceDiagram
+    actor G as Guest / Customer
+    participant C as Configurator
+    participant S as Session
+    participant A as Auth (login/register)
+    participant K as Checkout
+    participant O as OrderPlacementService
+    participant P as PaymentController
+    participant D as Disk local (private)
+
+    G->>C: POST /cars/{slug}/configure (warna, opsi)
+    C->>C: PricingService hitung ulang total
+    C->>S: checkout.configuration_id = id
+    C-->>G: redirect /checkout
+    G->>K: GET /checkout
+    alt belum login
+        K-->>G: redirect /login (url.intended = /checkout)
+        G->>A: login atau register
+        A-->>G: redirect /checkout (customer)
+    end
+    K->>K: claim konfigurasi (user_id null menjadi user)
+    G->>K: POST /checkout (kontak, skema, pengiriman)
+    K->>O: place() dalam transaksi
+    O->>O: kode PM-yymm-seq, snapshot, riwayat "Pesanan dibuat"
+    O-->>G: redirect /account/orders/{code}
+    G->>P: POST payments (bank, pengirim, tanggal, file)
+    P->>P: validasi, lock order, cek status pending_payment
+    P->>D: simpan payments/{order_id}/acak.jpg
+    P->>P: Payment submitted, transisi ke waiting_verification
+    P-->>G: redirect order + toast
 ```
 
 ## State Diagram Status Pembayaran

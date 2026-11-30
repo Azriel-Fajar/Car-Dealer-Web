@@ -1,9 +1,16 @@
 import { Head, Link } from '@inertiajs/react';
-import { ArrowRight, CalendarClock, Receipt } from 'lucide-react';
+import { ArrowRight, CalendarClock, Heart, Receipt } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import OrderStatusPill from '@/components/account/order-status-pill';
 import { Button } from '@/components/ui/button';
-import { home } from '@/routes';
 import { useAuthUser } from '@/hooks/use-auth-user';
+import { formatDateTime, formatRupiah } from '@/lib/format';
+import { home } from '@/routes';
+import { index as ordersIndex, show } from '@/routes/account/orders';
+import { wishlist } from '@/routes/account';
+import type { OrderSummary, TimelineEntry } from '@/types/order';
+
+type ActiveOrder = OrderSummary & { timeline: TimelineEntry[] };
 
 function AccountCard({
     label,
@@ -13,7 +20,7 @@ function AccountCard({
 }: {
     label: string;
     icon: LucideIcon;
-    empty: string;
+    empty?: string;
     children?: React.ReactNode;
 }) {
     return (
@@ -23,14 +30,20 @@ function AccountCard({
                 <Icon aria-hidden="true" className="size-4 text-ember" />
             </div>
             <div className="flex flex-1 flex-col items-start justify-end gap-5 pt-12 md:pt-16">
-                <p className="text-lg text-foreground">{empty}</p>
+                {empty && <p className="text-lg text-foreground">{empty}</p>}
                 {children}
             </div>
         </section>
     );
 }
 
-export default function AccountIndex() {
+export default function AccountIndex({
+    active_orders,
+    wishlist_count,
+}: {
+    active_orders: ActiveOrder[];
+    wishlist_count: number;
+}) {
     const firstName = useAuthUser()?.name.split(' ')[0] ?? '';
 
     return (
@@ -48,23 +61,104 @@ export default function AccountIndex() {
             </header>
 
             <div className="grid gap-4 md:grid-cols-2 md:gap-6">
-                <AccountCard
-                    label="Pesanan aktif"
-                    icon={Receipt}
-                    empty="Belum ada pesanan."
-                >
-                    <Button asChild className="rounded-full px-5 font-semibold">
-                        <Link href={home()}>
-                            Jelajahi mobil
-                            <ArrowRight aria-hidden="true" />
+                {active_orders.length === 0 ? (
+                    <AccountCard
+                        label="Pesanan aktif"
+                        icon={Receipt}
+                        empty="Belum ada pesanan."
+                    >
+                        <Button
+                            asChild
+                            className="rounded-full px-5 font-semibold"
+                        >
+                            <Link href={home()}>
+                                Jelajahi mobil
+                                <ArrowRight aria-hidden="true" />
+                            </Link>
+                        </Button>
+                    </AccountCard>
+                ) : (
+                    <AccountCard label="Pesanan aktif" icon={Receipt}>
+                        <ul className="grid w-full gap-6">
+                            {active_orders.map((order) => (
+                                <li
+                                    key={order.code}
+                                    className="grid gap-3 border-t border-border pt-5 first:border-t-0 first:pt-0"
+                                >
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <span className="font-mono text-xs text-muted-foreground">
+                                            {order.code}
+                                        </span>
+                                        <OrderStatusPill
+                                            label={order.status.label}
+                                            tone={order.status.tone}
+                                        />
+                                    </div>
+                                    <p className="font-display text-xl leading-none font-extrabold uppercase">
+                                        {order.car_name}
+                                    </p>
+                                    <p className="font-mono text-sm text-muted-foreground">
+                                        {formatRupiah(order.subtotal)}
+                                    </p>
+                                    <ol className="grid gap-1.5 border-l border-border pl-4 text-sm">
+                                        {order.timeline.map((entry, i) => (
+                                            <li
+                                                key={`${entry.status}-${i}`}
+                                                className="text-muted-foreground"
+                                            >
+                                                <span className="text-foreground">
+                                                    {entry.label}
+                                                </span>{' '}
+                                                ·{' '}
+                                                <time dateTime={entry.at}>
+                                                    {formatDateTime(entry.at)}
+                                                </time>
+                                            </li>
+                                        ))}
+                                    </ol>
+                                    <Link
+                                        href={show(order.code)}
+                                        className="inline-flex items-center gap-1.5 text-sm text-ember hover:underline"
+                                    >
+                                        Lihat pesanan
+                                        <ArrowRight className="size-3.5" />
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                        <Link
+                            href={ordersIndex()}
+                            className="label-spec text-muted-foreground transition-colors hover:text-foreground"
+                        >
+                            Semua pesanan
                         </Link>
-                    </Button>
-                </AccountCard>
-                <AccountCard
-                    label="Test drive terdekat"
-                    icon={CalendarClock}
-                    empty="Belum ada jadwal test drive."
-                />
+                    </AccountCard>
+                )}
+
+                <div className="grid gap-4 md:gap-6">
+                    <AccountCard label="Wishlist" icon={Heart}>
+                        <p className="font-display text-5xl leading-none font-extrabold">
+                            {wishlist_count}
+                        </p>
+                        <p className="text-muted-foreground">
+                            {wishlist_count === 0
+                                ? 'Belum ada mobil tersimpan.'
+                                : 'mobil tersimpan'}
+                        </p>
+                        <Link
+                            href={wishlist()}
+                            className="inline-flex items-center gap-1.5 text-sm text-ember hover:underline"
+                        >
+                            Buka wishlist
+                            <ArrowRight className="size-3.5" />
+                        </Link>
+                    </AccountCard>
+                    <AccountCard
+                        label="Test drive terdekat"
+                        icon={CalendarClock}
+                        empty="Belum ada jadwal test drive."
+                    />
+                </div>
             </div>
         </>
     );

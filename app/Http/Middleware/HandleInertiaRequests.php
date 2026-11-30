@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\Role;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -40,8 +41,25 @@ class HandleInertiaRequests extends Middleware
             'name' => config('dealer.brand_name'),
             'auth' => [
                 'user' => $request->user(),
+                'wishlist' => fn () => $this->wishlistIds($request),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    /**
+     * Saved car ids for customers; guests and staff have none.
+     *
+     * @return list<int>
+     */
+    private function wishlistIds(Request $request): array
+    {
+        $user = $request->user();
+
+        if ($user === null || $user->role !== Role::Customer) {
+            return [];
+        }
+
+        return array_values($user->wishlistCars()->pluck('cars.id')->map(fn ($id) => (int) $id)->all());
     }
 }
