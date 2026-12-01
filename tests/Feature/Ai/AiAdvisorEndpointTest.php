@@ -10,15 +10,16 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Services\Ai\AdvisorIdentity;
 use App\Services\Ai\CarAdvisor;
+use Closure;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Closure;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\Request as HttpRequest;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -83,7 +84,7 @@ class AiAdvisorEndpointTest extends TestCase
         ]);
     }
 
-    private function ask(string $message = 'Mobil keluarga yang irit apa?', array $extra = []): \Illuminate\Testing\TestResponse
+    private function ask(string $message = 'Mobil keluarga yang irit apa?', array $extra = []): TestResponse
     {
         return $this->postJson(route('ai-advisor.store'), ['message' => $message, ...$extra]);
     }

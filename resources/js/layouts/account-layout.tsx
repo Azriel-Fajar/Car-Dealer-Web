@@ -54,7 +54,7 @@ export default function AccountLayout({
     ];
 
     return (
-        <div className="surface-public dark flex min-h-svh flex-col bg-background font-sans text-foreground">
+        <div className="surface-public dark flex min-h-svh flex-col overflow-x-clip bg-background font-sans text-foreground">
             <a
                 href="#konten"
                 className="sr-only rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50"

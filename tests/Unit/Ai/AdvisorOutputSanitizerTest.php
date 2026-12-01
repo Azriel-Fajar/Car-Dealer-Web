@@ -45,7 +45,7 @@ class AdvisorOutputSanitizerTest extends TestCase
         $this->assertStringContainsString('Sebelum', $text);
         $this->assertStringContainsString('Sesudah inline', $text);
         // Unterminated fence drops everything after it.
-        $this->assertSame('Aman', $sanitizer->clean("Aman ```echo hack"));
+        $this->assertSame('Aman', $sanitizer->clean('Aman ```echo hack'));
     }
 
     public function test_urls_are_removed(): void

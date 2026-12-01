@@ -3,6 +3,7 @@
 return [
     'brand_name' => 'Pemecut Motors',
     'media_disk' => env('MEDIA_DISK', 'public'),
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
     'booking_fee' => 5_000_000,
     'payment_due_hours' => 24,
     'bank_accounts' => [

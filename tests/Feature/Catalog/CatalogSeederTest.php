@@ -54,7 +54,7 @@ class CatalogSeederTest extends TestCase
         $this->assertSame(6, Category::count());
         $this->assertSame(3, Showroom::count());
         $this->assertSame(10 * 6, CarOption::count());
-        $this->assertSame(27, CarImage::count());
+        $this->assertSame(32, CarImage::count());
     }
 
     public function test_seeds_bundled_studio_images_and_color_variants(): void
@@ -63,17 +63,19 @@ class CatalogSeederTest extends TestCase
 
         $this->seed(CatalogSeeder::class);
 
-        $fortuner = Car::with(['cover', 'images', 'colors'])
-            ->where('slug', 'toyota-fortuner-2024')
-            ->firstOrFail();
+        $cars = Car::with(['cover', 'images', 'colors'])->get();
 
-        $this->assertNotNull($fortuner->cover);
-        $this->assertCount(3, $fortuner->images);
-        $this->assertTrue(Media::disk()->exists($fortuner->cover->path));
+        $this->assertCount(10, $cars);
 
-        foreach ($fortuner->colors as $color) {
-            $this->assertNotNull($color->image_path, $color->name);
-            $this->assertTrue(Media::disk()->exists($color->image_path), $color->image_path);
+        foreach ($cars as $car) {
+            $this->assertNotNull($car->cover, $car->slug);
+            $this->assertCount($car->colors->count(), $car->images, $car->slug);
+            $this->assertTrue(Media::disk()->exists($car->cover->path), $car->cover->path);
+
+            foreach ($car->colors as $color) {
+                $this->assertNotNull($color->image_path, "{$car->slug}: {$color->name}");
+                $this->assertTrue(Media::disk()->exists($color->image_path), $color->image_path);
+            }
         }
     }
 }

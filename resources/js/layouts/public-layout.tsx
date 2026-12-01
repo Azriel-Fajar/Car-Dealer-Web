@@ -40,7 +40,7 @@ export default function PublicLayout({
     return (
         <div
             ref={root}
-            className="surface-public dark flex min-h-svh flex-col bg-background font-sans text-foreground"
+            className="surface-public dark flex min-h-svh flex-col overflow-x-clip bg-background font-sans text-foreground"
         >
             <a
                 href="#konten"
