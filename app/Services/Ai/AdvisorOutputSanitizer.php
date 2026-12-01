@@ -40,7 +40,8 @@ class AdvisorOutputSanitizer
     {
         $text = (string) preg_replace('/```.*?(```|$)/s', ' ', $text);
         $text = strip_tags($text);
-        $text = str_replace('`', '', $text);
+        $text = str_replace(['`', '**', '__'], '', $text);
+        $text = (string) preg_replace('/^\s*#{1,6}\s+/m', '', $text);
         $text = (string) preg_replace('/\b(https?|ftp):\/\/\S+|\bwww\.\S+/i', '', $text);
         $text = (string) preg_replace('/\b(javascript|vbscript|data)\s*:/i', '', $text);
         $text = (string) preg_replace('/[^\P{C}\n]+/u', '', $text);

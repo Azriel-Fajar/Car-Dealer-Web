@@ -107,6 +107,7 @@ export default function AiAdvisor() {
     const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
     const [verified, setVerified] = useState(false);
     const honeypot = useRef<HTMLInputElement>(null);
+    const panelRef = useRef<HTMLElement>(null);
     const listRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLTextAreaElement>(null);
     const turnstileRef = useRef<HTMLDivElement>(null);
@@ -139,9 +140,18 @@ export default function AiAdvisor() {
                 setOpen(false);
             }
         };
+        const onPointerDown = (event: PointerEvent) => {
+            if (!panelRef.current?.contains(event.target as Node)) {
+                setOpen(false);
+            }
+        };
         window.addEventListener('keydown', onKey);
+        document.addEventListener('pointerdown', onPointerDown);
 
-        return () => window.removeEventListener('keydown', onKey);
+        return () => {
+            window.removeEventListener('keydown', onKey);
+            document.removeEventListener('pointerdown', onPointerDown);
+        };
     }, [open]);
 
     useEffect(() => {
@@ -299,6 +309,7 @@ export default function AiAdvisor() {
             </button>
 
             <section
+                ref={panelRef}
                 role="dialog"
                 aria-modal="false"
                 aria-labelledby="ai-advisor-title"
