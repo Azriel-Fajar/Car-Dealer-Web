@@ -73,9 +73,4 @@ class RoleRedirectTest extends TestCase
         $this->actingAs($c)->get(route('login'))->assertRedirect(route('role-home'));
         $this->actingAs($c)->get(route('register'))->assertRedirect(route('role-home'));
     }
-
-    public function test_verified_customer_visiting_verification_prompt_goes_to_role_home(): void
-    {
-        $this->actingAs(User::factory()->customer()->create())->get(route('verification.notice'))->assertRedirect(route('role-home'));
-    }
 }

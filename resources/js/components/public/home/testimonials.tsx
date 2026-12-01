@@ -1,4 +1,3 @@
-import SectionLabel from '@/components/public/section-label';
 import { useReveal } from '@/lib/motion/hooks';
 
 const quotes = [
@@ -29,10 +28,9 @@ export default function Testimonials() {
             className="mx-auto max-w-screen-2xl px-5 py-24 md:px-10 md:py-32"
         >
             <div data-reveal>
-                <SectionLabel>06 — Kata Mereka</SectionLabel>
                 <h2
                     id="testimoni-judul"
-                    className="mt-6 max-w-[14ch] font-display text-display-lg font-extrabold uppercase"
+                    className="max-w-[14ch] font-display text-display-lg font-extrabold uppercase"
                 >
                     Cerita Pelanggan
                 </h2>

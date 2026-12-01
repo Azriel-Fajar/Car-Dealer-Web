@@ -1,5 +1,15 @@
 import { Form, Head, router } from '@inertiajs/react';
-import { Pencil, Plus, Trash2, Users } from 'lucide-react';
+import {
+    Ban,
+    Briefcase,
+    CircleCheck,
+    Pencil,
+    Plus,
+    ShieldCheck,
+    Trash2,
+    User,
+    Users,
+} from 'lucide-react';
 import { useState } from 'react';
 import UserController from '@/actions/App/Http/Controllers/Dashboard/UserController';
 import { ConfirmDeleteDialog } from '@/components/dashboard/confirm-delete-dialog';
@@ -58,6 +68,9 @@ const ALL = 'all';
 
 const roleTone = (role: string) =>
     role === 'admin' ? 'info' : role === 'sales' ? 'warning' : 'neutral';
+
+const roleIcon = (role: string) =>
+    role === 'admin' ? ShieldCheck : role === 'sales' ? Briefcase : User;
 
 export default function UsersIndex({
     items,
@@ -248,6 +261,7 @@ export default function UsersIndex({
                                         <TableCell>
                                             <StatusPill
                                                 tone={roleTone(user.role)}
+                                                icon={roleIcon(user.role)}
                                             >
                                                 {user.role_label}
                                             </StatusPill>
@@ -258,6 +272,11 @@ export default function UsersIndex({
                                                     user.is_active
                                                         ? 'success'
                                                         : 'neutral'
+                                                }
+                                                icon={
+                                                    user.is_active
+                                                        ? CircleCheck
+                                                        : Ban
                                                 }
                                             >
                                                 {user.is_active

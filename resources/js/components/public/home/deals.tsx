@@ -1,6 +1,5 @@
 import { Link } from '@inertiajs/react';
 import CarCard from '@/components/public/car-card';
-import SectionLabel from '@/components/public/section-label';
 import { useReveal } from '@/lib/motion/hooks';
 import cars from '@/routes/cars';
 import type { CarCard as Card } from '@/types/catalog';
@@ -23,10 +22,9 @@ export default function Deals({ cars: deals }: { cars: Card[] }) {
                 className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between"
             >
                 <div>
-                    <SectionLabel>05 — Penawaran</SectionLabel>
                     <h2
                         id="penawaran-judul"
-                        className="mt-6 max-w-[14ch] font-display text-display-lg font-extrabold uppercase"
+                        className="max-w-[14ch] font-display text-display-lg font-extrabold uppercase"
                     >
                         Penawaran Populer
                     </h2>

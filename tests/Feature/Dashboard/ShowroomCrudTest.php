@@ -29,7 +29,7 @@ class ShowroomCrudTest extends TestCase
     private function payload(array $overrides = []): array
     {
         return array_merge([
-            'name' => 'Pemecut Motors Denpasar',
+            'name' => 'AFA Motors Denpasar',
             'city' => 'Denpasar',
             'address' => 'Jl. Teuku Umar No. 10',
             'phone' => '+62 361 123456',
@@ -40,8 +40,8 @@ class ShowroomCrudTest extends TestCase
 
     public function test_index_lists_and_searches_by_name_or_city(): void
     {
-        Showroom::factory()->create(['name' => 'Pemecut Utama', 'city' => 'Denpasar']);
-        Showroom::factory()->create(['name' => 'Pemecut Timur', 'city' => 'Surabaya']);
+        Showroom::factory()->create(['name' => 'AFA Utama', 'city' => 'Denpasar']);
+        Showroom::factory()->create(['name' => 'AFA Timur', 'city' => 'Surabaya']);
 
         $this->actingAs($this->admin)
             ->get(route('dashboard.showrooms.index', ['q' => 'sura']))
@@ -49,7 +49,7 @@ class ShowroomCrudTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('dashboard/showrooms/index')
                 ->has('items.data', 1)
-                ->where('items.data.0.name', 'Pemecut Timur')
+                ->where('items.data.0.name', 'AFA Timur')
                 ->where('items.data.0.cars_count', 0)
                 ->where('filters.q', 'sura'));
     }
@@ -88,7 +88,7 @@ class ShowroomCrudTest extends TestCase
 
     public function test_rejects_invalid_phone_and_duplicate_name(): void
     {
-        Showroom::factory()->create(['name' => 'Pemecut Motors Denpasar']);
+        Showroom::factory()->create(['name' => 'AFA Motors Denpasar']);
 
         $this->actingAs($this->admin)
             ->post(route('dashboard.showrooms.store'), $this->payload(['phone' => 'call-me']))
@@ -103,7 +103,7 @@ class ShowroomCrudTest extends TestCase
 
     public function test_update_changes_showroom_and_allows_same_name(): void
     {
-        $showroom = Showroom::factory()->create(['name' => 'Pemecut Motors Denpasar']);
+        $showroom = Showroom::factory()->create(['name' => 'AFA Motors Denpasar']);
 
         $this->actingAs($this->admin)
             ->put(route('dashboard.showrooms.update', $showroom), $this->payload(['city' => 'Badung']))

@@ -84,7 +84,7 @@ export default function ReportsIndex({
         <>
             <Head title={`Laporan ${year}`} />
             <div className="flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-6">
-                <PageHeader eyebrow="Admin" title={`Laporan ${year}`}>
+                <PageHeader title={`Laporan ${year}`}>
                     <Select
                         value={String(year)}
                         onValueChange={(value) =>

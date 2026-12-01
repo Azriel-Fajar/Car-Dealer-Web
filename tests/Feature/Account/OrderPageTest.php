@@ -104,4 +104,34 @@ class OrderPageTest extends TestCase
     {
         $this->assertSame('warning', OrderStatus::PendingPayment->tone());
     }
+
+    public function test_customer_cancels_own_pending_order_only(): void
+    {
+        $customer = User::factory()->customer()->create();
+        $order = Order::factory()->create(['user_id' => $customer->id]);
+
+        $this->actingAs(User::factory()->customer()->create())
+            ->post(route('account.orders.cancel', $order))
+            ->assertForbidden();
+
+        $this->actingAs($customer)
+            ->post(route('account.orders.cancel', $order))
+            ->assertRedirect(route('account.orders.show', $order));
+
+        $this->assertSame(OrderStatus::Cancelled, $order->fresh()->status);
+
+        $this->actingAs($customer)
+            ->post(route('account.orders.cancel', $order))
+            ->assertForbidden();
+    }
+
+    public function test_customer_cannot_cancel_after_proof_submitted(): void
+    {
+        $customer = User::factory()->customer()->create();
+        $order = Order::factory()->create(['user_id' => $customer->id, 'status' => OrderStatus::WaitingVerification]);
+
+        $this->actingAs($customer)
+            ->post(route('account.orders.cancel', $order))
+            ->assertForbidden();
+    }
 }

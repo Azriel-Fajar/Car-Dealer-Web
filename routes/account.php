@@ -16,6 +16,7 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
 
     Route::get('/account/orders', [OrderController::class, 'index'])->name('account.orders.index');
     Route::get('/account/orders/{order:code}', [OrderController::class, 'show'])->name('account.orders.show');
+    Route::post('/account/orders/{order:code}/cancel', [OrderController::class, 'cancel'])->name('account.orders.cancel');
     Route::post('/account/orders/{order:code}/payments', [PaymentController::class, 'store'])
         ->middleware('throttle:payment-proofs')
         ->name('account.orders.payments.store');

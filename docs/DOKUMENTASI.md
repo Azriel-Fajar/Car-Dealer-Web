@@ -1,10 +1,10 @@
-# Dokumentasi Teknis — Pemecut Motors
+# Dokumentasi Teknis — AFA Motors
 
 > Finalisasi Fase 7 (Polish & Hardening). Dokumen ini merangkum seluruh implementasi Fase 1–7 sesuai spesifikasi (`docs/superpowers/specs/2026-11-20-car-dealer-design.md`). Diagram Mermaid ada di [FLOWCHART.md](FLOWCHART.md) beserta ekspor PNG siap-laporan di `docs/flowchart/`. Bagian opsional (deploy) ditandai `_(Direncanakan — Fase 8, bonus)_`.
 
 ## Ringkasan Proyek & Pemetaan Syarat Tugas
 
-Pemecut Motors adalah website dealer mobil lengkap (tugas akhir pemrograman web, tema kelompok Dealer Mobil). Guest bebas melihat katalog, filter, compare, dan configurator tanpa login; login baru diminta saat checkout, test drive, dan wishlist. Tampilan publik berupa dark cinematic dengan animasi scroll halus; dashboard staf berupa light neutral. Seluruh teks antarmuka berbahasa Indonesia, kode dan identifier berbahasa Inggris.
+AFA Motors adalah website dealer mobil lengkap (tugas akhir pemrograman web, tema kelompok Dealer Mobil). Guest bebas melihat katalog, filter, compare, dan configurator tanpa login; login baru diminta saat checkout, test drive, dan wishlist. Tampilan publik berupa dark cinematic dengan animasi scroll halus; dashboard staf berupa light neutral. Seluruh teks antarmuka berbahasa Indonesia, kode dan identifier berbahasa Inggris.
 
 Pemetaan ke syarat tugas dosen:
 
@@ -117,9 +117,9 @@ Dibuat oleh `Database\Seeders\DemoUserSeeder` (idempoten, dipanggil dari `Databa
 
 | Role     | Nama          | Email                   | Password   | Mendarat di  |
 | -------- | ------------- | ----------------------- | ---------- | ------------ |
-| admin    | Admin Pemecut | `admin@pemecut.test`    | `password` | `/dashboard` |
-| sales    | Sales Pemecut | `sales@pemecut.test`    | `password` | `/dashboard` |
-| customer | Customer Demo | `customer@pemecut.test` | `password` | `/account`   |
+| admin    | Admin AFA | `admin@afamotors.test`    | `password` | `/dashboard` |
+| sales    | Sales AFA | `sales@afamotors.test`    | `password` | `/dashboard` |
+| customer | Customer Demo | `customer@afamotors.test` | `password` | `/account`   |
 
 Akun ini hanya untuk pengembangan lokal dan harus dihapus atau diganti sebelum deploy.
 
@@ -534,7 +534,7 @@ Semua route fase 1–6 sudah ada; route AI Advisor publik (`POST` dan `DELETE /a
 | `/dashboard`                                                                                                                             | `dashboard/index` | `DashboardLayout`               | Placeholder area staf, sidebar difilter per role, tanpa Lenis                                                                    |
 | `/settings/profile`, `/settings/security`, `/settings/appearance`                                                                        | `settings/*`      | `RoleLayout` + `SettingsLayout` | Pengaturan starter kit untuk semua role. Label navigasi sudah berbahasa Indonesia, isi dalam halaman masih Inggris sampai Fase 7 |
 
-Pembantu format uang: `App\Support\Rupiah` (PHP) dan `resources/js/lib/format.ts` (TypeScript) menghasilkan format yang identik: `Rp 485.000.000` dan bentuk singkat `Rp 9,8 jt` (juta, `jt`) atau `M` (miliar) dengan satu desimal pembulatan half-up memakai aritmetika bilangan bulat. Nilai di bawah 1 juta memakai format penuh; angka negatif diawali `-`. Nilai bisnis (booking fee `5_000_000`, batas bayar 24 jam, rekening bank dummy BCA/Mandiri/BNI, bunga flat 5%/tahun, opsi DP `[20, 25, 30, 40, 50]`, tenor `[12, 24, 36, 48, 60]`, dan `brand_name` "Pemecut Motors") ada di `config/dealer.php`.
+Pembantu format uang: `App\Support\Rupiah` (PHP) dan `resources/js/lib/format.ts` (TypeScript) menghasilkan format yang identik: `Rp 485.000.000` dan bentuk singkat `Rp 9,8 jt` (juta, `jt`) atau `M` (miliar) dengan satu desimal pembulatan half-up memakai aritmetika bilangan bulat. Nilai di bawah 1 juta memakai format penuh; angka negatif diawali `-`. Nilai bisnis (booking fee `5_000_000`, batas bayar 24 jam, rekening bank dummy BCA/Mandiri/BNI, bunga flat 5%/tahun, opsi DP `[20, 25, 30, 40, 50]`, tenor `[12, 24, 36, 48, 60]`, dan `brand_name` "AFA Motors") ada di `config/dealer.php`.
 
 ### Halaman publik (Fase 3, sudah ada)
 
@@ -949,7 +949,7 @@ Cakupan Fase 4:
 
 Catatan: PHP CLI tidak punya ekstensi GD, jadi `UploadedFile::fake()->image()` tidak dipakai; test memakai `create(..., 'image/jpeg')`, dan berkas asli untuk kasus sniffing isi file.
 
-Cara menguji alur manual (dev, MariaDB): jalankan `composer run dev`, buka `/cars`, pilih mobil, Konfigurasi, Checkout, daftar akun baru, isi checkout (kredit dan pickup), salin nomor rekening, unggah JPG pada halaman pesanan sehingga status menjadi "Menunggu Verifikasi". Login sebagai `sales@pemecut.test` dan buka URL bukti (200); login sebagai customer lain dan buka URL pesanan tadi (403). Berkas bukti ada di `storage/app/private/payments/`.
+Cara menguji alur manual (dev, MariaDB): jalankan `composer run dev`, buka `/cars`, pilih mobil, Konfigurasi, Checkout, daftar akun baru, isi checkout (kredit dan pickup), salin nomor rekening, unggah JPG pada halaman pesanan sehingga status menjadi "Menunggu Verifikasi". Login sebagai `sales@afamotors.test` dan buka URL bukti (200); login sebagai customer lain dan buka URL pesanan tadi (403). Berkas bukti ada di `storage/app/private/payments/`.
 
 Cakupan Fase 5:
 
@@ -963,7 +963,7 @@ Cakupan Fase 5:
 | `tests/Feature/Account/TestDriveBookingTest.php`  | Props booking di detail, booking sukses, validasi, satu booking aktif dan slot bentrok, mobil tidak tayang, guest dan staf, daftar + batal milik sendiri, ringkasan akun                   |
 | `resources/js/lib/test-drive.test.ts`             | `addDaysIso` (tanggal lokal, pergantian bulan dan tahun)                                                                                                                                   |
 
-Cara menguji alur staf manual: setelah alur customer di atas, login `sales@pemecut.test` → badge "Verifikasi Pembayaran" → Periksa bukti → Setujui → buka pesanan → Tandai: Diproses → Tandai: Unit Siap → Catat pelunasan → status "Selesai". Untuk test drive: login customer, buka detail mobil, Jadwalkan Test Drive; sebagai sales buka Test Drive → menu ⋯ → Konfirmasi. Email muncul di `storage/logs/laravel.log`.
+Cara menguji alur staf manual: setelah alur customer di atas, login `sales@afamotors.test` → badge "Verifikasi Pembayaran" → Periksa bukti → Setujui → buka pesanan → Tandai: Diproses → Tandai: Unit Siap → Catat pelunasan → status "Selesai". Untuk test drive: login customer, buka detail mobil, Jadwalkan Test Drive; sebagai sales buka Test Drive → menu ⋯ → Konfirmasi. Email muncul di `storage/logs/laravel.log`.
 
 Cakupan Fase 6 (AI Advisor). Tidak ada test yang memanggil OpenAI atau Cloudflare sungguhan: semua panggilan keluar memakai `Http::fake`.
 

@@ -8,8 +8,8 @@ const contacts = [
     { label: 'Telepon', value: '(0361) 123 456', href: 'tel:+62361123456' },
     {
         label: 'Email',
-        value: 'halo@pemecut.test',
-        href: 'mailto:halo@pemecut.test',
+        value: 'halo@afamotors.test',
+        href: 'mailto:halo@afamotors.test',
     },
 ];
 
@@ -80,7 +80,7 @@ export default function SiteFooter() {
             <div className="border-t border-border">
                 <div className="mx-auto max-w-screen-2xl px-5 py-6 md:px-10">
                     <p className="label-spec text-muted-foreground">
-                        © {year} Pemecut Motors. Hak cipta dilindungi.
+                        © {year} AFA Motors. Hak cipta dilindungi.
                     </p>
                 </div>
             </div>

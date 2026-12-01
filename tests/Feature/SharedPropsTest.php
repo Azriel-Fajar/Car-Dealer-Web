@@ -15,7 +15,7 @@ class SharedPropsTest extends TestCase
     {
         $u = User::factory()->customer()->create(['phone' => '081234567890']);
         $this->actingAs($u)->get(route('account'))->assertInertia(fn (Assert $p) => $p
-            ->where('name', 'Pemecut Motors')
+            ->where('name', 'AFA Motors')
             ->where('auth.user.role', 'customer')
             ->where('auth.user.is_active', true)
             ->where('auth.user.phone', '081234567890')

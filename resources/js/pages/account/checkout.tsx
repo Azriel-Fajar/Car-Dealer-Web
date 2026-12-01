@@ -6,7 +6,6 @@ import InputError from '@/components/input-error';
 import CarPhoto from '@/components/public/car-photo';
 import { ChipGroup } from '@/components/public/credit-simulator';
 import type { CreditConfig } from '@/components/public/credit-simulator';
-import SectionLabel from '@/components/public/section-label';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -127,8 +126,7 @@ export default function Checkout({
 
                         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-14">
                             <div className="min-w-0">
-                                <SectionLabel>Checkout</SectionLabel>
-                                <h1 className="mt-5 font-display text-display-lg font-extrabold break-words uppercase">
+                                <h1 className="font-display text-display-lg font-extrabold break-words uppercase">
                                     {car.name}
                                 </h1>
 

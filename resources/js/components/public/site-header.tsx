@@ -42,7 +42,7 @@ export default function SiteHeader() {
                 </Link>
 
                 <nav aria-label="Utama" className="hidden md:block">
-                    <ul className="flex items-center gap-8">
+                    <ul className="flex items-center gap-7">
                         {publicNavItems.map((item) => {
                             const active = isCurrentUrl(item.href);
 
@@ -54,9 +54,9 @@ export default function SiteHeader() {
                                             active ? 'page' : undefined
                                         }
                                         className={cn(
-                                            'relative py-2 label-spec transition-colors hover:text-foreground',
+                                            'relative px-1 py-3 label-nav transition-colors hover:text-foreground',
                                             active
-                                                ? 'text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-ember'
+                                                ? 'text-foreground after:absolute after:inset-x-0 after:bottom-1 after:h-px after:bg-ember'
                                                 : 'text-muted-foreground',
                                         )}
                                     >

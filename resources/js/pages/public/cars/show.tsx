@@ -21,7 +21,6 @@ import type { CreditConfig } from '@/components/public/credit-simulator';
 import HotspotViewer from '@/components/public/hotspot-viewer';
 import PriceMeter from '@/components/public/price-meter';
 import WishlistButton from '@/components/public/wishlist-button';
-import SectionLabel from '@/components/public/section-label';
 import TestDriveButton from '@/components/public/test-drive-button';
 import { Button } from '@/components/ui/button';
 import { formatRupiah, formatRupiahShort } from '@/lib/format';
@@ -99,14 +98,9 @@ export default function CarShow({ car, similar, credit }: Props) {
 
                     <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
                         <div className="min-w-0">
-                            <div data-reveal>
-                                <SectionLabel>
-                                    {car.brand.name} · {car.category.name}
-                                </SectionLabel>
-                            </div>
                             <h1
                                 data-reveal
-                                className="mt-5 font-display text-display-xl font-extrabold break-words uppercase"
+                                className="font-display text-display-xl font-extrabold break-words uppercase"
                             >
                                 {car.name}
                             </h1>
@@ -211,10 +205,7 @@ export default function CarShow({ car, similar, credit }: Props) {
                     id="fitur"
                     className="mx-auto max-w-screen-2xl scroll-mt-32 px-5 py-20 md:px-10 md:py-28"
                 >
-                    <div data-reveal>
-                        <SectionLabel>02 — Fitur</SectionLabel>
-                    </div>
-                    <div className="mt-6 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-end">
+                    <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-end">
                         <h2
                             data-reveal
                             className="font-display text-display-lg font-extrabold uppercase"
@@ -252,12 +243,9 @@ export default function CarShow({ car, similar, credit }: Props) {
                     id="spesifikasi"
                     className="mx-auto max-w-screen-2xl scroll-mt-32 px-5 py-20 md:px-10 md:py-28"
                 >
-                    <div data-reveal>
-                        <SectionLabel>03 — Spesifikasi</SectionLabel>
-                    </div>
                     <h2
                         data-reveal
-                        className="mt-6 font-display text-display-lg font-extrabold uppercase"
+                        className="font-display text-display-lg font-extrabold uppercase"
                     >
                         Data teknis
                     </h2>
@@ -270,10 +258,7 @@ export default function CarShow({ car, similar, credit }: Props) {
                     id="kredit"
                     className="mx-auto max-w-screen-2xl scroll-mt-32 px-5 py-20 md:px-10 md:py-28"
                 >
-                    <div data-reveal>
-                        <SectionLabel>04 — Kredit</SectionLabel>
-                    </div>
-                    <div className="mt-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+                    <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
                         <h2
                             data-reveal
                             className="font-display text-display-lg font-extrabold uppercase"
@@ -296,12 +281,9 @@ export default function CarShow({ car, similar, credit }: Props) {
 
                 {similar.length > 0 && (
                     <section className="mx-auto max-w-screen-2xl px-5 pt-20 pb-40 md:px-10 md:pt-28">
-                        <div data-reveal>
-                            <SectionLabel>05 — Serupa</SectionLabel>
-                        </div>
                         <h2
                             data-reveal
-                            className="mt-6 font-display text-display-lg font-extrabold uppercase"
+                            className="font-display text-display-lg font-extrabold uppercase"
                         >
                             Mobil serupa
                         </h2>
@@ -544,12 +526,9 @@ function Gallery({ car }: { car: CarDetail }) {
         <>
             <div className="flex items-end justify-between gap-6">
                 <div>
-                    <div data-reveal>
-                        <SectionLabel>01 — Galeri</SectionLabel>
-                    </div>
                     <h2
                         data-reveal
-                        className="mt-6 font-display text-display-lg font-extrabold uppercase"
+                        className="font-display text-display-lg font-extrabold uppercase"
                     >
                         Setiap sudut
                     </h2>

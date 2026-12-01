@@ -3,7 +3,6 @@ import { ArrowUpRight, Check, X } from 'lucide-react';
 import { useEffect } from 'react';
 import CarPhoto from '@/components/public/car-photo';
 import CompareTray from '@/components/public/compare-tray';
-import SectionLabel from '@/components/public/section-label';
 import { Button } from '@/components/ui/button';
 import {
     addToTray,
@@ -187,8 +186,7 @@ export default function Compare({ cars: list }: Props) {
             <Head title="Bandingkan Mobil" />
 
             <div className="mx-auto max-w-screen-2xl px-5 pt-28 pb-40 md:px-10 md:pt-36">
-                <SectionLabel>Bandingkan</SectionLabel>
-                <h1 className="mt-5 font-display text-display-lg font-extrabold uppercase">
+                <h1 className="font-display text-display-lg font-extrabold uppercase">
                     Bandingkan mobil
                 </h1>
 

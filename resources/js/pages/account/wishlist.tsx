@@ -1,7 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
 import CarCard from '@/components/public/car-card';
-import SectionLabel from '@/components/public/section-label';
 import { Button } from '@/components/ui/button';
 import cars from '@/routes/cars';
 import type { CarCard as Car } from '@/types/catalog';
@@ -10,8 +9,7 @@ export default function Wishlist({ cars: saved }: { cars: Car[] }) {
     return (
         <>
             <Head title="Wishlist" />
-            <SectionLabel>Wishlist</SectionLabel>
-            <h1 className="mt-5 font-display text-display-lg font-extrabold uppercase">
+            <h1 className="font-display text-display-lg font-extrabold uppercase">
                 Mobil Tersimpan
             </h1>
 

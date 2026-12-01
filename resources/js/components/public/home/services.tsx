@@ -1,4 +1,3 @@
-import SectionLabel from '@/components/public/section-label';
 import { useReveal } from '@/lib/motion/hooks';
 
 const services = [
@@ -29,10 +28,9 @@ export default function Services() {
             className="mx-auto max-w-screen-2xl px-5 py-24 md:px-10 md:py-40"
         >
             <div data-reveal>
-                <SectionLabel>03 — Layanan</SectionLabel>
                 <h2
                     id="layanan-judul"
-                    className="mt-6 max-w-[14ch] font-display text-display-lg font-extrabold uppercase"
+                    className="max-w-[14ch] font-display text-display-lg font-extrabold uppercase"
                 >
                     Satu Tempat, Semua Urusan
                 </h2>

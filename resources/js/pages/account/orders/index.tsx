@@ -1,7 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import OrderStatusPill from '@/components/account/order-status-pill';
-import SectionLabel from '@/components/public/section-label';
 import { Button } from '@/components/ui/button';
 import { formatDate, formatRupiah } from '@/lib/format';
 import cars from '@/routes/cars';
@@ -20,8 +19,7 @@ export default function OrdersIndex({
     return (
         <>
             <Head title="Pesanan Saya" />
-            <SectionLabel>Pesanan</SectionLabel>
-            <h1 className="mt-5 font-display text-display-lg font-extrabold uppercase">
+            <h1 className="font-display text-display-lg font-extrabold uppercase">
                 Pesanan Saya
             </h1>
 

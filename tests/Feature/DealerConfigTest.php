@@ -12,7 +12,7 @@ class DealerConfigTest extends TestCase
 
     public function test_dealer_config_matches_spec(): void
     {
-        $this->assertSame('Pemecut Motors', config('dealer.brand_name'));
+        $this->assertSame('AFA Motors', config('dealer.brand_name'));
         $this->assertSame(5_000_000, config('dealer.booking_fee'));
         $this->assertSame(24, config('dealer.payment_due_hours'));
         $this->assertSame(0.05, config('dealer.credit.flat_interest_rate'));
@@ -26,6 +26,6 @@ class DealerConfigTest extends TestCase
 
     public function test_brand_name_is_shared_with_inertia(): void
     {
-        $this->get(route('home'))->assertInertia(fn (Assert $p) => $p->where('name', 'Pemecut Motors'));
+        $this->get(route('home'))->assertInertia(fn (Assert $p) => $p->where('name', 'AFA Motors'));
     }
 }

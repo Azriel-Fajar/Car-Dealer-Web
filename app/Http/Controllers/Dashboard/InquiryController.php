@@ -4,13 +4,10 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Enums\InquiryStatus;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Dashboard\InquiryReplyRequest;
 use App\Models\Inquiry;
 use App\Models\User;
-use App\Notifications\InquiryReplied;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Notification;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -50,19 +47,16 @@ class InquiryController extends Controller
         ]);
     }
 
-    public function reply(InquiryReplyRequest $request, Inquiry $inquiry): RedirectResponse
+    public function reply(Request $request, Inquiry $inquiry): RedirectResponse
     {
         /** @var User $staff */
         $staff = $request->user();
-
-        Notification::route('mail', $inquiry->email)
-            ->notify(new InquiryReplied($inquiry, $request->string('message')->trim()->toString(), $staff->name));
 
         $inquiry->status = InquiryStatus::Replied;
         $inquiry->handled_by = $staff->id;
         $inquiry->save();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Balasan terkirim ke {$inquiry->email}."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Pesan ditandai sudah dibalas.']);
 
         return back(fallback: route('dashboard.inquiries.index'));
     }

@@ -1,4 +1,4 @@
-# Pemecut Motors — Website Dealer Mobil
+# AFA Motors — Website Dealer Mobil
 
 Aplikasi web dealer mobil lengkap berbasis **Laravel 13**, **Inertia + React 19 + TypeScript**, dan **MySQL/MariaDB** (XAMPP/phpMyAdmin) untuk Tugas Akhir Pemrograman Web.
 
@@ -41,9 +41,9 @@ Aplikasi web dealer mobil lengkap berbasis **Laravel 13**, **Inertia + React 19 
 
 | Role     | Email                   | Password   | Redirect setelah login |
 | -------- | ----------------------- | ---------- | ---------------------- |
-| Admin    | `admin@pemecut.test`    | `password` | `/dashboard`           |
-| Sales    | `sales@pemecut.test`    | `password` | `/dashboard`           |
-| Customer | `customer@pemecut.test` | `password` | `/account`             |
+| Admin    | `admin@afamotors.test`    | `password` | `/dashboard`           |
+| Sales    | `sales@afamotors.test`    | `password` | `/dashboard`           |
+| Customer | `customer@afamotors.test` | `password` | `/account`             |
 
 ## Dokumentasi Lengkap
 

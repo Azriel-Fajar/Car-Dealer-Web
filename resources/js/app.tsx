@@ -8,6 +8,7 @@ import DashboardLayout from '@/layouts/dashboard-layout';
 import PublicLayout from '@/layouts/public-layout';
 import RoleLayout from '@/layouts/role-layout';
 import SettingsLayout from '@/layouts/settings/layout';
+import TransitionShell from '@/layouts/transition-shell';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -17,17 +18,17 @@ void createInertiaApp({
         switch (true) {
             // Checkout sits under /account routes but on the dark public surface.
             case name.startsWith('public/') || name === 'account/checkout':
-                return PublicLayout;
+                return [TransitionShell, PublicLayout];
             case name.startsWith('auth/'):
-                return AuthLayout;
+                return [TransitionShell, AuthLayout];
             case name.startsWith('account/'):
-                return AccountLayout;
+                return [TransitionShell, AccountLayout];
             case name.startsWith('dashboard/'):
-                return DashboardLayout;
+                return [TransitionShell, DashboardLayout];
             case name.startsWith('settings/'):
-                return [RoleLayout, SettingsLayout];
+                return [TransitionShell, RoleLayout, SettingsLayout];
             default:
-                return null;
+                return TransitionShell;
         }
     },
     strictMode: true,

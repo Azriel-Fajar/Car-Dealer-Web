@@ -1,7 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import AiAdvisor from '@/components/public/ai-advisor';
 import CursorFollower from '@/components/public/cursor-follower';
-import PageTransition from '@/components/public/page-transition';
 import SiteFooter from '@/components/public/site-footer';
 import SiteHeader from '@/components/public/site-header';
 import { usePublicSurface } from '@/hooks/use-public-surface';
@@ -53,7 +52,6 @@ export default function PublicLayout({
                 {children}
             </main>
             <SiteFooter />
-            <PageTransition />
             <CursorFollower />
             <AiAdvisor />
         </div>

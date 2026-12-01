@@ -30,7 +30,7 @@ class UserCrudTest extends TestCase
     {
         return array_merge([
             'name' => 'Budi Sales',
-            'email' => 'budi@pemecut.test',
+            'email' => 'budi@afamotors.test',
             'phone' => '+62 812 3456 7890',
             'role' => 'sales',
             'is_active' => true,
@@ -41,7 +41,7 @@ class UserCrudTest extends TestCase
 
     public function test_index_lists_and_searches_by_name_or_email(): void
     {
-        User::factory()->sales()->create(['name' => 'Wayan Putra', 'email' => 'wayan@pemecut.test']);
+        User::factory()->sales()->create(['name' => 'Wayan Putra', 'email' => 'wayan@afamotors.test']);
         User::factory()->customer()->create(['name' => 'Ketut Dewi', 'email' => 'ketut@example.test']);
 
         $this->actingAs($this->admin)
@@ -89,14 +89,14 @@ class UserCrudTest extends TestCase
             ->assertSessionHasNoErrors()
             ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Pengguna ditambahkan.']);
 
-        $user = User::query()->where('email', 'budi@pemecut.test')->sole();
+        $user = User::query()->where('email', 'budi@afamotors.test')->sole();
 
         $this->assertSame(Role::Sales, $user->role);
         $this->assertTrue($user->is_active);
         $this->assertNotNull($user->email_verified_at);
 
         Auth::logout();
-        $this->post(route('login.store'), ['email' => 'budi@pemecut.test', 'password' => 'S3cret-passw0rd!'])
+        $this->post(route('login.store'), ['email' => 'budi@afamotors.test', 'password' => 'S3cret-passw0rd!'])
             ->assertRedirect();
         $this->assertAuthenticatedAs($user);
     }
@@ -111,7 +111,7 @@ class UserCrudTest extends TestCase
             ]))
             ->assertSessionHasNoErrors();
 
-        $user = User::query()->where('email', 'budi@pemecut.test')->sole();
+        $user = User::query()->where('email', 'budi@afamotors.test')->sole();
 
         $this->assertNotNull($user->email_verified_at);
         $this->assertNotSame(999, $user->id);
@@ -135,7 +135,7 @@ class UserCrudTest extends TestCase
 
     public function test_store_rejects_duplicate_email(): void
     {
-        User::factory()->create(['email' => 'budi@pemecut.test']);
+        User::factory()->create(['email' => 'budi@afamotors.test']);
 
         $this->actingAs($this->admin)
             ->post(route('dashboard.users.store'), $this->payload())
@@ -197,7 +197,7 @@ class UserCrudTest extends TestCase
 
     public function test_update_to_another_users_email_fails_on_email(): void
     {
-        $other = User::factory()->create(['email' => 'taken@pemecut.test']);
+        $other = User::factory()->create(['email' => 'taken@afamotors.test']);
         $user = User::factory()->customer()->create();
 
         $this->actingAs($this->admin)
@@ -208,7 +208,7 @@ class UserCrudTest extends TestCase
             ]))
             ->assertSessionHasErrors('email');
 
-        $this->assertNotSame('taken@pemecut.test', $user->refresh()->email);
+        $this->assertNotSame('taken@afamotors.test', $user->refresh()->email);
     }
 
     public function test_admin_cannot_deactivate_or_demote_self(): void

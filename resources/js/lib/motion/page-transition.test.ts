@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 import { shouldShowCurtain } from './page-transition';
 import type { CurtainVisit } from './page-transition';
 
-const url = (path: string) => new URL(path, 'https://pemecut.test');
+const url = (path: string) => new URL(path, 'https://afamotors.test');
 
 const visit = (overrides: Partial<CurtainVisit> = {}): CurtainVisit => ({
     url: url('/cars'),
@@ -61,6 +61,60 @@ describe('shouldShowCurtain', () => {
             false,
         );
         expect(shouldShowCurtain(url('/'), visit({ async: true }))).toBe(false);
+    });
+
+    it('skips switching between admin dashboard pages', () => {
+        expect(
+            shouldShowCurtain(
+                url('/dashboard'),
+                visit({ url: url('/dashboard/orders') }),
+            ),
+        ).toBe(false);
+        expect(
+            shouldShowCurtain(
+                url('/dashboard/orders'),
+                visit({ url: url('/dashboard/payments') }),
+            ),
+        ).toBe(false);
+    });
+
+    it('skips switching between account tabs', () => {
+        expect(
+            shouldShowCurtain(
+                url('/account'),
+                visit({ url: url('/account/test-drives') }),
+            ),
+        ).toBe(false);
+        expect(
+            shouldShowCurtain(
+                url('/account/wishlist'),
+                visit({ url: url('/settings/profile') }),
+            ),
+        ).toBe(false);
+    });
+
+    it('still plays between sections', () => {
+        expect(
+            shouldShowCurtain(
+                url('/account'),
+                visit({ url: url('/dashboard') }),
+            ),
+        ).toBe(true);
+        expect(
+            shouldShowCurtain(url('/account'), visit({ url: url('/cars') })),
+        ).toBe(true);
+    });
+
+    it('still plays when entering or leaving the dashboard', () => {
+        expect(
+            shouldShowCurtain(
+                url('/dashboard/orders'),
+                visit({ url: url('/') }),
+            ),
+        ).toBe(true);
+        expect(
+            shouldShowCurtain(url('/'), visit({ url: url('/dashboard') })),
+        ).toBe(true);
     });
 
     it('skips visits to another origin', () => {

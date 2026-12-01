@@ -9,10 +9,7 @@ use App\Models\Car;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\User;
-use App\Notifications\PaymentApproved;
-use App\Notifications\PaymentRejected;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -30,7 +27,6 @@ class PaymentVerificationTest extends TestCase
     {
         parent::setUp();
 
-        Notification::fake();
         $this->sales = User::factory()->sales()->create();
         $this->order = Order::factory()->waitingVerification()->create();
         $this->payment = Payment::factory()->create(['order_id' => $this->order->id]);
@@ -74,7 +70,6 @@ class PaymentVerificationTest extends TestCase
         $this->assertSame($this->sales->id, $this->order->sales_id);
         $this->assertSame('Pembayaran booking fee disetujui', $this->order->histories()->latest('id')->value('note'));
         $this->assertSame(1, $car->fresh()->stock);
-        Notification::assertSentTo($this->order->user, PaymentApproved::class);
     }
 
     public function test_approving_the_last_unit_marks_the_car_sold_out(): void
@@ -100,7 +95,6 @@ class PaymentVerificationTest extends TestCase
         $this->assertSame(PaymentStatus::Rejected, $this->payment->fresh()->status);
         $this->assertSame('Nominal tidak sesuai', $this->payment->fresh()->rejection_note);
         $this->assertSame(OrderStatus::PendingPayment, $this->order->fresh()->status);
-        Notification::assertSentTo($this->order->user, PaymentRejected::class, fn (PaymentRejected $n) => $n->reason === 'Nominal tidak sesuai');
     }
 
     public function test_rejected_customer_sees_the_reason_and_may_upload_again(): void

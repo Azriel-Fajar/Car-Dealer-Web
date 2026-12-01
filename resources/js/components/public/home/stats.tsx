@@ -1,5 +1,4 @@
 import { useRef } from 'react';
-import SectionLabel from '@/components/public/section-label';
 import { gsap } from '@/lib/motion/core';
 import { useGsapContext } from '@/lib/motion/hooks';
 import { revealFadeUp } from '@/lib/motion/reveal';
@@ -58,9 +57,8 @@ export default function Stats({ stats }: { stats: HomeStats }) {
             aria-labelledby="angka-judul"
             className="mx-auto max-w-screen-2xl px-5 py-24 md:px-10 md:py-32"
         >
-            <SectionLabel>04 — Dalam Angka</SectionLabel>
             <h2 id="angka-judul" className="sr-only">
-                Pemecut Motors dalam angka
+                AFA Motors dalam angka
             </h2>
             <dl
                 ref={listRef}

@@ -1,6 +1,5 @@
 import { Link } from '@inertiajs/react';
 import { useRef } from 'react';
-import SectionLabel from '@/components/public/section-label';
 import { Button } from '@/components/ui/button';
 import {
     PRELOADER_EXIT,
@@ -51,12 +50,9 @@ export default function Hero() {
             </div>
 
             <div className="mx-auto w-full max-w-screen-2xl px-5 pt-32 pb-16 md:px-10 md:pb-24">
-                <div data-hero-fade>
-                    <SectionLabel>01 — Pemecut Motors</SectionLabel>
-                </div>
                 <h1
                     ref={titleRef}
-                    className="mt-6 max-w-[12ch] font-display text-display-xl font-extrabold text-balance uppercase"
+                    className="max-w-[12ch] font-display text-display-xl font-extrabold text-balance uppercase"
                 >
                     Temukan Mobil Impianmu
                 </h1>

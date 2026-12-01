@@ -53,7 +53,7 @@ const QUICK_QUESTIONS = [
 const GREETING: AdvisorMessage = {
     id: 'greeting',
     role: 'assistant',
-    text: 'Halo! Aku AI Car Advisor. Ceritakan kebutuhanmu, misalnya budget, jumlah penumpang, atau jenis BBM, nanti aku carikan mobil yang cocok dari katalog kami.',
+    text: 'Halo, aku AI Car Advisor. Ceritakan budget, kebutuhan, dan gaya berkendaramu — aku bantu pilih mobil dari katalog kami.',
     cars: [],
 };
 
@@ -210,7 +210,7 @@ export default function AiAdvisor() {
             if (needsTurnstile && !turnstileToken) {
                 push({
                     role: 'error',
-                    text: 'Selesaikan verifikasi anti-bot di bawah dulu ya.',
+                    text: 'Selesaikan verifikasi keamanan di atas kolom pesan dulu, lalu kirim ulang pertanyaanmu.',
                     cars: [],
                 });
 
@@ -277,6 +277,8 @@ export default function AiAdvisor() {
     const asked = messages.some((m) => m.role === 'user');
     const locked = pending || cooldown > 0;
 
+    const EASE = 'ease-[cubic-bezier(0.32,0.72,0,1)]';
+
     return (
         <>
             <button
@@ -284,8 +286,11 @@ export default function AiAdvisor() {
                 onClick={() => setOpen(true)}
                 aria-haspopup="dialog"
                 aria-expanded={open}
+                aria-label="Buka AI Car Advisor"
+                title="Tanya AI Car Advisor"
                 className={cn(
-                    'fixed right-4 bottom-4 z-40 inline-flex items-center gap-2 rounded-full bg-ember px-5 py-3 text-sm font-semibold text-ember-foreground shadow-[0_10px_40px_-10px] shadow-ember/60 transition hover:bg-ember/90 focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:right-6 sm:bottom-6',
+                    'fixed right-4 bottom-4 z-40 inline-flex items-center gap-2 rounded-full bg-ember px-5 py-3 text-sm font-semibold text-ember-foreground shadow-[0_10px_40px_-10px] shadow-ember/60 transition duration-300 hover:bg-ember/90 focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:right-6 sm:bottom-6',
+                    EASE,
                     open && 'pointer-events-none scale-90 opacity-0',
                 )}
             >
@@ -293,169 +298,168 @@ export default function AiAdvisor() {
                 Tanya AI
             </button>
 
-            {open && (
-                <section
-                    role="dialog"
-                    aria-modal="false"
-                    aria-labelledby="ai-advisor-title"
-                    className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-background text-foreground motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 sm:inset-auto sm:right-6 sm:bottom-6 sm:h-[min(680px,calc(100svh-3rem))] sm:w-[400px] sm:rounded-2xl sm:border sm:border-border sm:shadow-2xl"
-                >
-                    <header className="flex items-center gap-3 border-b border-border px-4 py-3">
-                        <span className="grid size-9 place-items-center rounded-full bg-ember/15 text-ember">
-                            <Sparkles className="size-4" aria-hidden="true" />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                            <h2
-                                id="ai-advisor-title"
-                                className="font-display text-xl leading-none font-bold tracking-wide uppercase"
-                            >
-                                AI Car Advisor
-                            </h2>
-                            <p className="mt-1 font-mono text-[10px] tracking-widest text-muted-foreground uppercase">
-                                Rekomendasi dari katalog kami
-                            </p>
-                        </div>
-                        <button
-                            type="button"
-                            onClick={reset}
-                            disabled={pending}
-                            className="grid size-9 place-items-center rounded-full text-muted-foreground transition hover:bg-secondary hover:text-foreground disabled:opacity-40"
-                            aria-label="Mulai ulang percakapan"
-                            title="Mulai ulang percakapan"
+            <section
+                role="dialog"
+                aria-modal="false"
+                aria-labelledby="ai-advisor-title"
+                inert={!open}
+                className={cn(
+                    'fixed inset-0 z-50 flex origin-bottom-right flex-col overflow-hidden bg-background text-foreground transition-[opacity,transform,visibility] duration-300 sm:inset-auto sm:right-6 sm:bottom-6 sm:h-[min(680px,calc(100svh-3rem))] sm:w-[400px] sm:rounded-3xl sm:border sm:border-border sm:shadow-2xl',
+                    EASE,
+                    open
+                        ? 'visible translate-y-0 scale-100 opacity-100'
+                        : 'invisible translate-y-4 scale-95 opacity-0',
+                )}
+            >
+                <header className="flex items-center gap-3 border-b border-border px-4 py-3.5">
+                    <span className="grid size-10 place-items-center rounded-full bg-ember/15 text-ember">
+                        <Sparkles className="size-5" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                        <h2
+                            id="ai-advisor-title"
+                            className="font-display text-xl leading-none font-bold tracking-wide uppercase"
                         >
-                            <RotateCcw className="size-4" />
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setOpen(false)}
-                            className="grid size-9 place-items-center rounded-full text-muted-foreground transition hover:bg-secondary hover:text-foreground"
-                            aria-label="Tutup AI Advisor"
-                        >
-                            <X className="size-4" />
-                        </button>
-                    </header>
-
-                    <div
-                        ref={listRef}
-                        data-lenis-prevent
-                        aria-live="polite"
-                        className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-5"
-                    >
-                        {messages.map((message) => (
-                            <MessageBubble key={message.id} message={message} />
-                        ))}
-
-                        {pending && (
-                            <div
-                                className="flex w-fit items-center gap-1 rounded-2xl rounded-bl-sm bg-secondary px-4 py-3"
-                                role="status"
-                                aria-label="AI sedang mengetik"
-                            >
-                                {[0, 150, 300].map((delay) => (
-                                    <span
-                                        key={delay}
-                                        className="size-1.5 rounded-full bg-muted-foreground motion-safe:animate-bounce"
-                                        style={{ animationDelay: `${delay}ms` }}
-                                    />
-                                ))}
-                            </div>
-                        )}
-
-                        {!asked && !pending && (
-                            <div className="flex flex-wrap gap-2 pt-1">
-                                {QUICK_QUESTIONS.map((question) => (
-                                    <button
-                                        key={question}
-                                        type="button"
-                                        onClick={() => send(question)}
-                                        disabled={locked}
-                                        className="rounded-full border border-border px-3 py-1.5 text-left text-xs text-muted-foreground transition hover:border-ember hover:text-foreground disabled:opacity-40"
-                                    >
-                                        {question}
-                                    </button>
-                                ))}
-                            </div>
-                        )}
+                            AI Car Advisor
+                        </h2>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                            Bantu pilih mobil dari katalog kami
+                        </p>
                     </div>
-
-                    <form
-                        className="border-t border-border px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
-                        onSubmit={(event) => {
-                            event.preventDefault();
-                            void send(input);
-                        }}
+                    <button
+                        type="button"
+                        onClick={reset}
+                        disabled={pending}
+                        className="grid size-10 place-items-center rounded-full text-muted-foreground transition hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ember focus-visible:outline-none disabled:opacity-40"
+                        aria-label="Mulai percakapan baru"
+                        title="Mulai percakapan baru"
                     >
-                        <input
-                            ref={honeypot}
-                            type="text"
-                            name="website"
-                            tabIndex={-1}
-                            autoComplete="off"
-                            aria-hidden="true"
-                            className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden"
+                        <RotateCcw className="size-4" aria-hidden="true" />
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setOpen(false)}
+                        className="grid size-10 place-items-center rounded-full text-muted-foreground transition hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ember focus-visible:outline-none"
+                        aria-label="Tutup AI Car Advisor"
+                        title="Tutup"
+                    >
+                        <X className="size-4" aria-hidden="true" />
+                    </button>
+                </header>
+
+                <div
+                    ref={listRef}
+                    data-lenis-prevent
+                    aria-live="polite"
+                    className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-5"
+                >
+                    {messages.map((message) => (
+                        <MessageBubble key={message.id} message={message} />
+                    ))}
+
+                    {pending && (
+                        <div
+                            className="flex w-fit items-center gap-1.5 rounded-2xl rounded-bl-md bg-secondary px-4 py-3.5"
+                            role="status"
+                            aria-label="AI Advisor sedang menyusun jawaban"
+                        >
+                            {[0, 150, 300].map((delay) => (
+                                <span
+                                    key={delay}
+                                    className="size-2 rounded-full bg-muted-foreground motion-safe:animate-bounce"
+                                    style={{ animationDelay: `${delay}ms` }}
+                                />
+                            ))}
+                        </div>
+                    )}
+
+                    {!asked && !pending && (
+                        <div className="flex flex-wrap gap-2 pt-1">
+                            {QUICK_QUESTIONS.map((question) => (
+                                <button
+                                    key={question}
+                                    type="button"
+                                    onClick={() => send(question)}
+                                    disabled={locked}
+                                    className="rounded-full border border-border px-3.5 py-2 text-left text-sm leading-snug text-foreground/80 transition hover:border-ember hover:bg-ember/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ember focus-visible:outline-none disabled:opacity-40"
+                                >
+                                    {question}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                </div>
+
+                <form
+                    className="border-t border-border px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        void send(input);
+                    }}
+                >
+                    <input
+                        ref={honeypot}
+                        type="text"
+                        name="website"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden"
+                    />
+
+                    {needsTurnstile && (
+                        <div
+                            ref={turnstileRef}
+                            className="mb-3 min-h-[65px]"
                         />
+                    )}
 
-                        {needsTurnstile && (
-                            <div
-                                ref={turnstileRef}
-                                className="mb-3 min-h-[65px]"
-                            />
-                        )}
-
-                        <div className="flex items-end gap-2">
-                            <label
-                                htmlFor="ai-advisor-input"
-                                className="sr-only"
-                            >
-                                Pertanyaan untuk AI Advisor
-                            </label>
-                            <textarea
-                                id="ai-advisor-input"
-                                ref={inputRef}
-                                value={input}
-                                onChange={(event) =>
-                                    setInput(event.target.value)
+                    <div className="flex items-end gap-2 rounded-2xl border border-input bg-secondary/40 p-1.5 transition focus-within:border-ember/70 focus-within:ring-[3px] focus-within:ring-ember/25">
+                        <label htmlFor="ai-advisor-input" className="sr-only">
+                            Pertanyaan untuk AI Car Advisor
+                        </label>
+                        <textarea
+                            id="ai-advisor-input"
+                            ref={inputRef}
+                            value={input}
+                            onChange={(event) => setInput(event.target.value)}
+                            onKeyDown={(event) => {
+                                if (event.key === 'Enter' && !event.shiftKey) {
+                                    event.preventDefault();
+                                    void send(input);
                                 }
-                                onKeyDown={(event) => {
-                                    if (
-                                        event.key === 'Enter' &&
-                                        !event.shiftKey
-                                    ) {
-                                        event.preventDefault();
-                                        void send(input);
-                                    }
-                                }}
-                                maxLength={ADVISOR_MAX_CHARS}
-                                rows={1}
-                                placeholder={
-                                    cooldown > 0
-                                        ? `Tunggu ${cooldown} detik…`
-                                        : 'Tanya soal mobil…'
-                                }
-                                disabled={cooldown > 0}
-                                className="field-sizing-content max-h-32 min-h-11 flex-1 resize-none rounded-xl border border-input bg-transparent px-3 py-2.5 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50 sm:text-sm"
-                            />
-                            <button
-                                type="submit"
-                                disabled={locked || input.trim() === ''}
-                                className="grid size-11 shrink-0 place-items-center rounded-xl bg-ember text-ember-foreground transition hover:bg-ember/90 disabled:opacity-40"
-                                aria-label="Kirim pertanyaan"
-                            >
-                                <Send className="size-4" />
-                            </button>
-                        </div>
-                        <div className="mt-2 flex justify-between gap-3 text-[11px] leading-snug text-muted-foreground">
-                            <p>
-                                AI bisa keliru, cek detail & harga resmi. Jangan
-                                kirim data pribadi.
-                            </p>
-                            <span className="shrink-0 font-mono tabular-nums">
-                                {input.length}/{ADVISOR_MAX_CHARS}
-                            </span>
-                        </div>
-                    </form>
-                </section>
-            )}
+                            }}
+                            maxLength={ADVISOR_MAX_CHARS}
+                            rows={1}
+                            placeholder={
+                                cooldown > 0
+                                    ? `Tunggu ${cooldown} detik sebelum bertanya lagi…`
+                                    : 'Contoh: mobil keluarga budget 400 juta'
+                            }
+                            disabled={cooldown > 0}
+                            className="field-sizing-content max-h-32 min-h-10 flex-1 resize-none bg-transparent px-2.5 py-2 text-base leading-6 outline-none placeholder:text-muted-foreground disabled:opacity-50 sm:text-sm"
+                        />
+                        <button
+                            type="submit"
+                            disabled={locked || input.trim() === ''}
+                            className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-ember text-ember-foreground transition hover:bg-ember/90 focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none disabled:opacity-40"
+                            aria-label="Kirim pertanyaan"
+                            title="Kirim (Enter)"
+                        >
+                            <Send className="size-4" aria-hidden="true" />
+                        </button>
+                    </div>
+                    <div className="mt-2 flex justify-between gap-3 text-xs leading-snug text-muted-foreground">
+                        <p>
+                            Jawaban AI bisa keliru, jadi cek harga dan detail
+                            resmi di halaman mobil. Jangan kirim data pribadi.
+                        </p>
+                        <span className="shrink-0 tabular-nums">
+                            {input.length}/{ADVISOR_MAX_CHARS}
+                        </span>
+                    </div>
+                </form>
+            </section>
         </>
     );
 }
@@ -463,7 +467,7 @@ export default function AiAdvisor() {
 function MessageBubble({ message }: { message: AdvisorMessage }) {
     if (message.role === 'user') {
         return (
-            <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-ember px-4 py-2.5 text-sm whitespace-pre-line text-ember-foreground">
+            <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-ember px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line text-ember-foreground">
                 {message.text}
             </p>
         );
@@ -473,7 +477,7 @@ function MessageBubble({ message }: { message: AdvisorMessage }) {
         return (
             <p
                 role="alert"
-                className="w-fit max-w-[90%] rounded-2xl rounded-bl-sm border border-destructive/40 bg-destructive/10 px-4 py-2.5 text-sm text-foreground"
+                className="w-fit max-w-[90%] rounded-2xl rounded-bl-md border border-destructive/40 bg-destructive/10 px-4 py-2.5 text-sm text-foreground"
             >
                 {message.text}
             </p>
@@ -482,7 +486,7 @@ function MessageBubble({ message }: { message: AdvisorMessage }) {
 
     return (
         <div className="space-y-3">
-            <p className="w-fit max-w-[90%] rounded-2xl rounded-bl-sm bg-secondary px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line">
+            <p className="w-fit max-w-[90%] rounded-2xl rounded-bl-md bg-secondary px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line">
                 {message.text}
             </p>
             {message.cars.length > 0 && (
@@ -502,7 +506,7 @@ function AdvisorCarCard({ car }: { car: CarCard }) {
     const title = `${car.brand.name} ${car.name}`;
 
     return (
-        <article className="flex gap-3 rounded-xl border border-border bg-card p-2 transition hover:border-ember/60">
+        <article className="flex gap-3 rounded-2xl border border-border bg-card p-2 transition hover:border-ember/60">
             <CarPhoto
                 src={car.cover_url}
                 alt={title}
@@ -510,7 +514,7 @@ function AdvisorCarCard({ car }: { car: CarCard }) {
                 className="aspect-4/3 w-28 shrink-0 rounded-lg"
             />
             <div className="flex min-w-0 flex-1 flex-col py-0.5">
-                <p className="font-mono text-[10px] tracking-widest text-muted-foreground uppercase">
+                <p className="text-xs text-muted-foreground">
                     {car.year} · {car.category.name} · {car.transmission.label}
                 </p>
                 <h3 className="truncate font-display text-lg leading-tight font-bold uppercase">
@@ -520,20 +524,23 @@ function AdvisorCarCard({ car }: { car: CarCard }) {
                     {formatRupiah(car.base_price)}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                    mulai {formatRupiahShort(car.monthly_installment)} / bln
+                    cicilan mulai {formatRupiahShort(car.monthly_installment)}/bln
                 </p>
                 <div className="mt-auto flex gap-3 pt-1.5 text-xs font-semibold">
                     <Link
                         href={show(car.slug)}
-                        className="inline-flex items-center gap-0.5 text-ember hover:underline"
+                        aria-label={`Lihat detail ${title}`}
+                        className="inline-flex items-center gap-0.5 rounded text-ember hover:underline focus-visible:ring-2 focus-visible:ring-ember focus-visible:outline-none"
                     >
-                        Detail <ArrowUpRight className="size-3" />
+                        Lihat detail{' '}
+                        <ArrowUpRight className="size-3" aria-hidden="true" />
                     </Link>
                     <Link
                         href={configure(car.slug)}
-                        className="text-muted-foreground hover:text-foreground hover:underline"
+                        aria-label={`Konfigurasi ${title}`}
+                        className="rounded text-muted-foreground hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ember focus-visible:outline-none"
                     >
-                        Configure
+                        Konfigurasi
                     </Link>
                 </div>
             </div>

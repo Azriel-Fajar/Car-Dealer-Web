@@ -12,9 +12,9 @@ import { edit } from '@/routes/profile';
 import type { BreadcrumbItem } from '@/types';
 
 const tabClass =
-    'relative inline-flex items-center gap-2 py-4 label-spec whitespace-nowrap transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none';
+    'relative inline-flex items-center gap-2 px-0.5 py-4 label-nav whitespace-nowrap transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none';
 const activeTabClass =
-    'text-foreground after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-ember';
+    'text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-ember';
 
 export default function AccountLayout({
     children,
@@ -67,7 +67,7 @@ export default function AccountLayout({
                     aria-label="Akun"
                     className="mt-6 border-b border-border md:mt-10"
                 >
-                    <ul className="flex items-center gap-6 overflow-x-auto md:gap-8">
+                    <ul className="flex items-center gap-6 overflow-x-auto overflow-y-hidden [scrollbar-width:none] md:gap-8 md:overflow-visible [&::-webkit-scrollbar]:hidden">
                         {items.map((item) => (
                             <li key={item.title}>
                                 <Link
@@ -99,7 +99,7 @@ export default function AccountLayout({
                             >
                                 <LogOut
                                     aria-hidden="true"
-                                    className="size-3.5"
+                                    className="size-4"
                                 />
                                 Keluar
                             </Link>

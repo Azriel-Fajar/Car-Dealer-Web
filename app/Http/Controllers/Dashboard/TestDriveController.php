@@ -8,7 +8,6 @@ use App\Http\Requests\Dashboard\TestDriveScheduleRequest;
 use App\Http\Resources\TestDriveResource;
 use App\Models\TestDrive;
 use App\Models\User;
-use App\Notifications\TestDriveUpdated;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -49,7 +48,7 @@ class TestDriveController extends Controller
 
     public function confirm(Request $request, TestDrive $testDrive): RedirectResponse
     {
-        return $this->change($request, $testDrive, [TestDriveStatus::Requested], TestDriveStatus::Confirmed, 'Test drive dikonfirmasi.', notify: true);
+        return $this->change($request, $testDrive, [TestDriveStatus::Requested], TestDriveStatus::Confirmed, 'Test drive dikonfirmasi.');
     }
 
     public function complete(Request $request, TestDrive $testDrive): RedirectResponse
@@ -59,7 +58,7 @@ class TestDriveController extends Controller
 
     public function cancel(Request $request, TestDrive $testDrive): RedirectResponse
     {
-        return $this->change($request, $testDrive, [TestDriveStatus::Requested, TestDriveStatus::Confirmed], TestDriveStatus::Cancelled, 'Test drive dibatalkan.', notify: true);
+        return $this->change($request, $testDrive, [TestDriveStatus::Requested, TestDriveStatus::Confirmed], TestDriveStatus::Cancelled, 'Test drive dibatalkan.');
     }
 
     public function reschedule(TestDriveScheduleRequest $request, TestDrive $testDrive): RedirectResponse
@@ -94,15 +93,13 @@ class TestDriveController extends Controller
             return $this->toast('error', $result);
         }
 
-        $testDrive->refresh()->user->notify(new TestDriveUpdated($testDrive, rescheduled: true));
-
         return $this->toast('success', 'Jadwal test drive diubah.');
     }
 
     /**
      * @param  list<TestDriveStatus>  $from
      */
-    private function change(Request $request, TestDrive $testDrive, array $from, TestDriveStatus $to, string $message, bool $notify = false): RedirectResponse
+    private function change(Request $request, TestDrive $testDrive, array $from, TestDriveStatus $to, string $message): RedirectResponse
     {
         /** @var User $staff */
         $staff = $request->user();
@@ -123,10 +120,6 @@ class TestDriveController extends Controller
 
         if (! $changed) {
             return $this->toast('error', "Status test drive tidak bisa diubah ke {$to->label()}.");
-        }
-
-        if ($notify) {
-            $testDrive->refresh()->user->notify(new TestDriveUpdated($testDrive));
         }
 
         return $this->toast('success', $message);

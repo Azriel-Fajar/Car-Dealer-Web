@@ -2,14 +2,13 @@ import { Link } from '@inertiajs/react';
 import { ArrowUpRight } from 'lucide-react';
 import { useRef } from 'react';
 import CarCard from '@/components/public/car-card';
-import SectionLabel from '@/components/public/section-label';
 import { DESKTOP_QUERY, gsap } from '@/lib/motion/core';
 import { useGsapContext } from '@/lib/motion/hooks';
 import cars from '@/routes/cars';
 import type { CarCard as Card } from '@/types/catalog';
 
 const slide =
-    'w-[84vw] shrink-0 snap-start sm:w-[62vw] md:w-[min(80vw,720px)] lg:w-[min(64vw,880px)]';
+    'flex w-[84vw] shrink-0 snap-start sm:w-[62vw] md:w-[min(80vw,720px)] lg:w-[min(64vw,880px)]';
 
 /**
  * Pinned horizontal scroll from 1024 px with motion allowed; below that (or
@@ -65,10 +64,9 @@ export default function Featured({ cars: featured }: { cars: Card[] }) {
             <div className="mx-auto w-full max-w-screen-2xl px-5 py-20 md:px-10 lg:pt-24 lg:pb-8">
                 <div className="flex items-end justify-between gap-6">
                     <div>
-                        <SectionLabel>02 — Sorotan</SectionLabel>
                         <h2
                             id="sorotan-judul"
-                            className="mt-6 font-display text-display-lg font-extrabold uppercase"
+                            className="font-display text-display-lg font-extrabold uppercase"
                         >
                             Sorotan Minggu Ini
                         </h2>

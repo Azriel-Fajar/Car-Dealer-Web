@@ -4,22 +4,17 @@ export const textareaClass =
     'min-h-28 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-sm';
 
 export function PageHeader({
-    eyebrow,
     title,
     children,
 }: {
-    eyebrow: string;
     title: ReactNode;
     children?: ReactNode;
 }) {
     return (
         <header className="flex flex-wrap items-end justify-between gap-4">
-            <div className="space-y-2">
-                <p className="label-spec text-muted-foreground">{eyebrow}</p>
-                <h1 className="font-display text-3xl leading-none font-extrabold tracking-tight uppercase md:text-4xl">
-                    {title}
-                </h1>
-            </div>
+            <h1 className="font-display text-3xl leading-none font-extrabold tracking-tight uppercase md:text-4xl">
+                {title}
+            </h1>
             {children}
         </header>
     );
@@ -54,7 +49,7 @@ export function StatusTabs({
                         aria-selected={active}
                         onClick={() => onChange(item.value)}
                         className={
-                            'inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors ' +
+                            'inline-flex shrink-0 items-center gap-2 rounded-[calc(var(--radius-xl)-4px)] px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors ' +
                             (active
                                 ? 'bg-primary text-primary-foreground'
                                 : 'text-muted-foreground hover:bg-muted hover:text-foreground')

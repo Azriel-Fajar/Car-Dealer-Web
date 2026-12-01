@@ -93,7 +93,6 @@ export default function PaymentsIndex({
             <Head title="Verifikasi Pembayaran" />
             <div className="flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-6">
                 <PageHeader
-                    eyebrow="Operasional"
                     title="Verifikasi Pembayaran"
                 />
 

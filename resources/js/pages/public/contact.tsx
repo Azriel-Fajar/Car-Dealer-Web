@@ -1,7 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { MapPin, Phone } from 'lucide-react';
 import InquiryForm from '@/components/public/inquiry-form';
-import SectionLabel from '@/components/public/section-label';
 import ShowroomMap from '@/components/public/showroom-map';
 import type { Option, Showroom } from '@/types/catalog';
 
@@ -20,8 +19,7 @@ export default function Contact({ showrooms, services, prefill }: Props) {
             <Head title="Hubungi Kami" />
 
             <div className="mx-auto max-w-screen-2xl px-5 pt-28 pb-32 md:px-10 md:pt-36">
-                <SectionLabel>Kontak</SectionLabel>
-                <h1 className="mt-5 font-display text-display-lg font-extrabold uppercase">
+                <h1 className="font-display text-display-lg font-extrabold uppercase">
                     Hubungi kami
                 </h1>
 

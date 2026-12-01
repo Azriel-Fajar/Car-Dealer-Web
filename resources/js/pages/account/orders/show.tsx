@@ -1,13 +1,12 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { AlertTriangle, ArrowLeft, ExternalLink } from 'lucide-react';
 import OrderStatusPill from '@/components/account/order-status-pill';
 import OrderTimeline from '@/components/account/order-timeline';
 import PaymentInstructions from '@/components/account/payment-instructions';
 import PaymentProofForm from '@/components/account/payment-proof-form';
-import SectionLabel from '@/components/public/section-label';
 import { Alert } from '@/components/ui/alert';
 import { formatDate, formatRupiah } from '@/lib/format';
-import { index } from '@/routes/account/orders';
+import { cancel, index } from '@/routes/account/orders';
 import type { BankAccount, OrderDetail } from '@/types/order';
 
 type Props = {
@@ -57,16 +56,33 @@ export default function OrderShow({ order, bank_accounts }: Props) {
 
             <header className="mt-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
                 <div className="min-w-0">
-                    <SectionLabel>{order.code}</SectionLabel>
-                    <h1 className="mt-5 font-display text-display-lg font-extrabold break-words uppercase">
+                    <h1 className="font-display text-display-lg font-extrabold break-words uppercase">
                         {order.car_name}
                     </h1>
                 </div>
-                <OrderStatusPill
-                    label={order.status.label}
-                    tone={order.status.tone}
-                    className="self-start md:self-auto"
-                />
+                <div className="flex flex-col items-start gap-3 md:items-end">
+                    <OrderStatusPill
+                        label={order.status.label}
+                        tone={order.status.tone}
+                    />
+                    {order.can_cancel && (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                if (
+                                    window.confirm(
+                                        `Batalkan pesanan ${order.code}?`,
+                                    )
+                                ) {
+                                    router.post(cancel.url(order.code));
+                                }
+                            }}
+                            className="label-spec text-muted-foreground transition-colors hover:text-ember"
+                        >
+                            Batalkan pesanan
+                        </button>
+                    )}
+                </div>
             </header>
 
             <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16">

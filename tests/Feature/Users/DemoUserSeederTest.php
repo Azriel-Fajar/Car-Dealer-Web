@@ -18,8 +18,8 @@ class DemoUserSeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $this->seed(DatabaseSeeder::class);
         $this->assertSame(3, User::count());
-        foreach (['admin@pemecut.test' => Role::Admin, 'sales@pemecut.test' => Role::Sales,
-            'customer@pemecut.test' => Role::Customer] as $email => $role) {
+        foreach (['admin@afamotors.test' => Role::Admin, 'sales@afamotors.test' => Role::Sales,
+            'customer@afamotors.test' => Role::Customer] as $email => $role) {
             $user = User::where('email', $email)->firstOrFail();
             $this->assertSame($role, $user->role);
             $this->assertTrue($user->is_active);

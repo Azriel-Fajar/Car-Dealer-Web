@@ -61,4 +61,5 @@ export type OrderDetail = OrderSummary & {
     payments: PaymentRecord[];
     rejection_note: string | null;
     can_upload: boolean;
+    can_cancel: boolean;
 };

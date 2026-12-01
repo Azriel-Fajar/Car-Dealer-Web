@@ -16,7 +16,6 @@ import {
     PriceSummaryBar,
     PriceSummaryPanel,
 } from '@/components/public/price-summary';
-import SectionLabel from '@/components/public/section-label';
 import { quoteConfiguration } from '@/lib/pricing';
 import cars from '@/routes/cars';
 import type {
@@ -131,8 +130,7 @@ export default function CarConfigure({ car, options, booking_fee }: Props) {
 
                             <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-14">
                                 <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
-                                    <SectionLabel>Konfigurasi</SectionLabel>
-                                    <h1 className="mt-5 font-display text-display-lg font-extrabold break-words uppercase">
+                                    <h1 className="font-display text-display-lg font-extrabold break-words uppercase">
                                         {car.name}
                                     </h1>
                                     <div className="mt-8">

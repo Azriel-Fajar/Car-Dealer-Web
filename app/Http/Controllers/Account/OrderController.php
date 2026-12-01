@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Account;
 
+use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\OrderSummaryResource;
 use App\Models\CarOption;
@@ -9,6 +10,8 @@ use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\Payment;
 use App\Models\User;
+use App\Services\OrderStatusService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -84,8 +87,23 @@ class OrderController extends Controller
                 ])->values()->all(),
                 'rejection_note' => $order->latestRejectedPayment?->rejection_note,
                 'can_upload' => Gate::allows('uploadPayment', $order),
+                'can_cancel' => Gate::allows('cancel', $order),
             ],
             'bank_accounts' => config('dealer.bank_accounts'),
         ]);
+    }
+
+    public function cancel(Request $request, Order $order, OrderStatusService $statuses): RedirectResponse
+    {
+        Gate::authorize('cancel', $order);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        $statuses->transition($order, OrderStatus::Cancelled, $user, 'Dibatalkan oleh customer.');
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Pesanan dibatalkan.']);
+
+        return to_route('account.orders.show', $order);
     }
 }

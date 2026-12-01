@@ -10,7 +10,6 @@ import { useRef, useState } from 'react';
 import CarCard from '@/components/public/car-card';
 import CatalogFilters from '@/components/public/catalog-filters';
 import CompareTray from '@/components/public/compare-tray';
-import SectionLabel from '@/components/public/section-label';
 import { Button } from '@/components/ui/button';
 import {
     Select,
@@ -144,10 +143,7 @@ export default function CarsIndex({ cars: page, filters, facets }: Props) {
                     className="absolute -top-[30vh] -right-[20vw] -z-10 size-[70vw] max-w-[900px] rounded-full bg-ember/15 blur-[140px]"
                 />
                 <div className="mx-auto max-w-screen-2xl px-5 pt-32 pb-10 md:px-10 md:pt-40 md:pb-14">
-                    <div data-reveal>
-                        <SectionLabel>Katalog</SectionLabel>
-                    </div>
-                    <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+                    <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
                         <h1
                             data-reveal
                             className="max-w-[12ch] font-display text-display-lg font-extrabold uppercase"

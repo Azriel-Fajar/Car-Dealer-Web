@@ -11,9 +11,9 @@ class DemoUserSeeder extends Seeder
     public function run(): void
     {
         $accounts = [
-            ['Admin Pemecut', 'admin@pemecut.test', Role::Admin, '081200000001'],
-            ['Sales Pemecut', 'sales@pemecut.test', Role::Sales, '081200000002'],
-            ['Customer Demo', 'customer@pemecut.test', Role::Customer, '081200000003'],
+            ['Admin AFA', 'admin@afamotors.test', Role::Admin, '081200000001'],
+            ['Sales AFA', 'sales@afamotors.test', Role::Sales, '081200000002'],
+            ['Customer Demo', 'customer@afamotors.test', Role::Customer, '081200000003'],
         ];
 
         foreach ($accounts as [$name, $email, $role, $phone]) {

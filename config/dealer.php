@@ -1,15 +1,15 @@
 <?php
 
 return [
-    'brand_name' => 'Pemecut Motors',
+    'brand_name' => 'AFA Motors',
     'media_disk' => env('MEDIA_DISK', 'public'),
     'trusted_proxies' => env('TRUSTED_PROXIES'),
     'booking_fee' => 5_000_000,
     'payment_due_hours' => 24,
     'bank_accounts' => [
-        ['bank' => 'BCA', 'account_number' => '8730123456', 'account_name' => 'PT Pemecut Motors Indonesia'],
-        ['bank' => 'Mandiri', 'account_number' => '1370012345678', 'account_name' => 'PT Pemecut Motors Indonesia'],
-        ['bank' => 'BNI', 'account_number' => '0912345678', 'account_name' => 'PT Pemecut Motors Indonesia'],
+        ['bank' => 'BCA', 'account_number' => '8730123456', 'account_name' => 'PT AFA Motors Indonesia'],
+        ['bank' => 'Mandiri', 'account_number' => '1370012345678', 'account_name' => 'PT AFA Motors Indonesia'],
+        ['bank' => 'BNI', 'account_number' => '0912345678', 'account_name' => 'PT AFA Motors Indonesia'],
     ],
     'test_drive' => [
         'slots' => ['09:00', '11:00', '13:00', '15:00'],

@@ -1,3 +1,11 @@
+import {
+    CircleCheck,
+    CircleMinus,
+    CircleX,
+    Clock,
+    Loader,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -13,13 +21,25 @@ const toneClasses: Record<StatusTone, string> = {
     info: 'bg-sky-50 text-sky-700 ring-sky-600/20 dark:bg-sky-500/10 dark:text-sky-300',
 };
 
+const toneIcons: Record<StatusTone, LucideIcon> = {
+    success: CircleCheck,
+    warning: Clock,
+    danger: CircleX,
+    neutral: CircleMinus,
+    info: Loader,
+};
+
 export function StatusPill({
     tone,
+    icon,
     children,
 }: {
     tone: StatusTone;
+    icon?: LucideIcon;
     children: ReactNode;
 }) {
+    const Icon = icon ?? toneIcons[tone];
+
     return (
         <span
             className={cn(
@@ -27,10 +47,7 @@ export function StatusPill({
                 toneClasses[tone],
             )}
         >
-            <span
-                aria-hidden="true"
-                className="size-1.5 rounded-full bg-current"
-            />
+            <Icon aria-hidden="true" className="size-3.5 shrink-0" />
             {children}
         </span>
     );

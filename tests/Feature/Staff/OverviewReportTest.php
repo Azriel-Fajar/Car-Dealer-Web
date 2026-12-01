@@ -9,7 +9,6 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\TestDrive;
 use App\Models\User;
-use App\Notifications\OrderPlaced;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -86,16 +85,6 @@ class OverviewReportTest extends TestCase
 
         $this->actingAs(User::factory()->admin()->create())->get(route('dashboard.reports.index', ['year' => 1999]))
             ->assertInertia(fn (Assert $page) => $page->where('year', now()->year));
-    }
-
-    public function test_order_placed_mail_lists_bank_accounts(): void
-    {
-        $order = Order::factory()->create();
-
-        $mail = (new OrderPlaced($order))->toMail($order->user);
-
-        $this->assertStringContainsString($order->code, (string) $mail->subject);
-        $this->assertContains('BCA 8730123456 a.n. PT Pemecut Motors Indonesia', $mail->introLines);
     }
 
     /**

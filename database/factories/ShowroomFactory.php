@@ -16,7 +16,7 @@ class ShowroomFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => 'Pemecut Motors '.fake()->city(),
+            'name' => 'AFA Motors '.fake()->city(),
             'city' => fake()->city(),
             'address' => fake()->streetAddress(),
             'phone' => '08'.fake()->numerify('##########'),

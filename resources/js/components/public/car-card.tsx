@@ -139,7 +139,11 @@ export default function CarCard({
                 </dl>
 
                 <div className="mt-auto flex flex-col gap-4">
-                    <PriceMeter rating={car.price_meter} />
+                    {car.price_meter ? (
+                        <PriceMeter rating={car.price_meter} />
+                    ) : (
+                        <div aria-hidden="true" className="h-4" />
+                    )}
 
                     <div className="flex items-end justify-between gap-4">
                         <div className="min-w-0">

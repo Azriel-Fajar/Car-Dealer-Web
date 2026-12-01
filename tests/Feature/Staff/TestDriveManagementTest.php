@@ -6,9 +6,7 @@ use App\Enums\TestDriveStatus;
 use App\Models\Car;
 use App\Models\TestDrive;
 use App\Models\User;
-use App\Notifications\TestDriveUpdated;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -22,7 +20,6 @@ class TestDriveManagementTest extends TestCase
     {
         parent::setUp();
 
-        Notification::fake();
         $this->sales = User::factory()->sales()->create();
     }
 
@@ -58,7 +55,6 @@ class TestDriveManagementTest extends TestCase
 
         $this->assertSame(TestDriveStatus::Confirmed, $drive->fresh()->status);
         $this->assertSame($this->sales->id, $drive->fresh()->sales_id);
-        Notification::assertSentTo($drive->user, TestDriveUpdated::class, fn (TestDriveUpdated $n) => ! $n->rescheduled);
     }
 
     public function test_reschedule_moves_the_slot_and_confirms(): void
@@ -72,7 +68,6 @@ class TestDriveManagementTest extends TestCase
         $drive->refresh();
         $this->assertSame("{$date} 15:00", $drive->scheduled_at->format('Y-m-d H:i'));
         $this->assertSame(TestDriveStatus::Confirmed, $drive->status);
-        Notification::assertSentTo($drive->user, TestDriveUpdated::class, fn (TestDriveUpdated $n) => $n->rescheduled);
     }
 
     public function test_reschedule_validates_date_and_slot(): void
@@ -100,7 +95,6 @@ class TestDriveManagementTest extends TestCase
 
         $this->actingAs($this->sales)->post(route('dashboard.test-drives.cancel', $requested));
         $this->assertSame(TestDriveStatus::Cancelled, $requested->fresh()->status);
-        Notification::assertSentTo($requested->user, TestDriveUpdated::class);
     }
 
     public function test_customers_cannot_manage_test_drives(): void

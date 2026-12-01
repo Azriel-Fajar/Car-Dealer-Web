@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import { Users } from 'lucide-react';
+import { Ban, CircleCheck, Users } from 'lucide-react';
 import CustomerController from '@/actions/App/Http/Controllers/Dashboard/CustomerController';
 import { DataTableShell } from '@/components/dashboard/data-table-shell';
 import { DataToolbar } from '@/components/dashboard/data-toolbar';
@@ -45,7 +45,7 @@ export default function CustomersIndex({
         <>
             <Head title="Pelanggan" />
             <div className="flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-6">
-                <PageHeader eyebrow="Operasional" title="Pelanggan" />
+                <PageHeader title="Pelanggan" />
 
                 <DataToolbar
                     search={search}
@@ -147,6 +147,11 @@ export default function CustomersIndex({
                                                     customer.is_active
                                                         ? 'success'
                                                         : 'neutral'
+                                                }
+                                                icon={
+                                                    customer.is_active
+                                                        ? CircleCheck
+                                                        : Ban
                                                 }
                                             >
                                                 {customer.is_active

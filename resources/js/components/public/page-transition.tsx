@@ -11,8 +11,10 @@ const COVERED = 'inset(0% 0% 0% 0%)';
 const HIDDEN_ABOVE = 'inset(0% 0% 100% 0%)';
 
 /**
- * Curtain wipe between public pages: rises on Inertia `start`, leaves upward
- * once the visit finishes (and the cover has landed). Never on the initial
+ * Curtain wipe between public pages. The visit is held back (cancelled on
+ * Inertia `before`) until the curtain fully covers the screen, then re-issued,
+ * so a fast response can never swap the page while it is still visible. The
+ * curtain leaves upward once the re-issued visit finishes. Never on the initial
  * load, during the Home preloader, under reduced motion, or for visits that
  * `shouldShowCurtain` keeps in place (filters, pagination, form posts).
  */
@@ -24,22 +26,30 @@ export default function PageTransition() {
         let covering: Promise<unknown> | null = null;
         let idle = true;
 
-        const offStart = router.on('start', (event) => {
+        // Set while the held-back visit is being re-issued, so `before` lets it through.
+        let releasing = false;
+
+        const offBefore = router.on('before', (event) => {
             const el = scope.current;
+            const visit = event.detail.visit;
+
+            if (releasing) {
+                releasing = false;
+
+                return;
+            }
 
             if (
                 !el ||
                 prefersReducedMotion() ||
                 document.querySelector('[data-preloader]') ||
-                !shouldShowCurtain(
-                    new URL(window.location.href),
-                    event.detail.visit,
-                )
+                !shouldShowCurtain(new URL(window.location.href), visit)
             ) {
                 return;
             }
 
             token += 1;
+            const visitToken = token;
             // From rest it always rises from below; mid-reveal it reverses from where it is.
             covering = animate(
                 el,
@@ -47,6 +57,32 @@ export default function PageTransition() {
                 { duration: 0.45, ease: EASE },
             ).finished;
             idle = false;
+
+            void covering
+                .then(() => {
+                    // A newer click superseded this one; it releases its own visit.
+                    if (visitToken !== token) {
+                        return;
+                    }
+
+                    releasing = true;
+                    router.visit(visit.url, {
+                        replace: visit.replace,
+                        preserveScroll: visit.preserveScroll,
+                        preserveState: visit.preserveState,
+                        headers: visit.headers,
+                        errorBag: visit.errorBag,
+                        queryStringArrayFormat: visit.queryStringArrayFormat,
+                        showProgress: visit.showProgress,
+                    });
+                    releasing = false;
+                })
+                .catch(() => {
+                    // A superseded animation may reject its `finished`; nothing to do.
+                });
+
+            // Hold the visit: it is re-issued once the curtain covers the page.
+            event.preventDefault();
         });
 
         const offFinish = router.on('finish', () => {
@@ -83,7 +119,7 @@ export default function PageTransition() {
         });
 
         return () => {
-            offStart();
+            offBefore();
             offFinish();
         };
     }, [animate, scope]);

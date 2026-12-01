@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 import { isHistoryPopState, shouldResetScroll } from './scroll-reset';
 
 const normal = { preserveScroll: false, isHistory: false, isPartial: false };
-const url = (path: string) => new URL(path, 'https://pemecut.test');
+const url = (path: string) => new URL(path, 'https://afamotors.test');
 
 describe('shouldResetScroll', () => {
     it('resets for a new pathname via a normal visit', () => {

@@ -8,9 +8,7 @@ use App\Enums\PaymentStatus;
 use App\Enums\PaymentType;
 use App\Models\Order;
 use App\Models\User;
-use App\Notifications\OrderStatusChanged;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -24,7 +22,6 @@ class OrderFulfillmentTest extends TestCase
     {
         parent::setUp();
 
-        Notification::fake();
         $this->sales = User::factory()->sales()->create();
     }
 
@@ -101,7 +98,6 @@ class OrderFulfillmentTest extends TestCase
         $this->assertSame(PaymentStatus::Approved, $settlement->status);
         $this->assertNull($settlement->proof_path);
         $this->assertSame(['processing', 'ready', 'completed'], $order->histories()->pluck('status')->map->value->all());
-        Notification::assertSentToTimes($order->user, OrderStatusChanged::class, 3);
     }
 
     public function test_settlement_requires_ready_status_and_valid_data(): void
@@ -130,7 +126,6 @@ class OrderFulfillmentTest extends TestCase
         $this->move($pending, 'booking_paid')->assertSessionHasErrors('status');
         $this->move($pending, 'completed')->assertSessionHasErrors('status');
         $this->assertSame(OrderStatus::PendingPayment, $pending->fresh()->status);
-        Notification::assertNothingSent();
     }
 
     public function test_cancel_requires_reason_and_returns_stock_after_booking(): void
@@ -147,7 +142,6 @@ class OrderFulfillmentTest extends TestCase
         $this->assertSame(OrderStatus::Cancelled, $order->fresh()->status);
         $this->assertSame(1, $car->fresh()->stock);
         $this->assertSame(CarStatus::Published, $car->fresh()->status);
-        Notification::assertSentTo($order->user, OrderStatusChanged::class, fn (OrderStatusChanged $n) => $n->note === 'Customer membatalkan');
     }
 
     public function test_cancelling_before_booking_leaves_stock_alone(): void

@@ -125,7 +125,7 @@ export default function AiAdvisorIndex({
         <>
             <Head title="AI Car Advisor" />
             <div className="flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-6">
-                <PageHeader eyebrow="Admin" title="AI Car Advisor" />
+                <PageHeader title="AI Car Advisor" />
                 <p className="-mt-3 max-w-2xl text-sm text-muted-foreground">
                     Pantau pemakaian asisten AI di situs publik, atur batas
                     token harian, dan tinjau percakapan yang masuk.

@@ -177,6 +177,14 @@
     text-transform: uppercase;
 }
 
+@utility label-nav {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
 @layer base {
     * {
         @apply border-border outline-ring/50;

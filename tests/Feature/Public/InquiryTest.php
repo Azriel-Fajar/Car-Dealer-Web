@@ -141,14 +141,14 @@ class InquiryTest extends TestCase
 
     public function test_contact_page_lists_showrooms_and_services(): void
     {
-        Showroom::factory()->create(['name' => 'Pemecut Jakarta']);
+        Showroom::factory()->create(['name' => 'AFA Jakarta']);
 
         $this->get('/contact')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('public/contact')
                 ->has('showrooms', 1, fn (Assert $s) => $s
-                    ->where('name', 'Pemecut Jakarta')
+                    ->where('name', 'AFA Jakarta')
                     ->hasAll(['id', 'city', 'address', 'phone', 'lat', 'lng']))
                 ->has('services', 5)
                 ->where('prefill', ['service' => null, 'car' => null]));

@@ -9,7 +9,6 @@ use App\Exceptions\InvalidOrderTransition;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\User;
-use App\Notifications\OrderStatusChanged;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -62,8 +61,6 @@ class OrderFulfillmentService
             return $locked;
         });
 
-        $order->user->notify(new OrderStatusChanged($order, $note));
-
         return $order;
     }
 
@@ -102,8 +99,6 @@ class OrderFulfillmentService
 
             return $locked;
         });
-
-        $order->user->notify(new OrderStatusChanged($order));
 
         return $order;
     }

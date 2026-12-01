@@ -20,4 +20,12 @@ class OrderPolicy
     {
         return $this->view($user, $order) && $order->status === OrderStatus::PendingPayment;
     }
+
+    /**
+     * Customers may cancel only before any transfer proof is submitted.
+     */
+    public function cancel(User $user, Order $order): bool
+    {
+        return $this->view($user, $order) && $order->status === OrderStatus::PendingPayment;
+    }
 }

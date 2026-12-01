@@ -8,11 +8,9 @@ import { EmptyState } from '@/components/dashboard/empty-state';
 import {
     PageHeader,
     StatusTabs,
-    textareaClass,
 } from '@/components/dashboard/page-header';
 import { PaginationBar } from '@/components/dashboard/pagination-bar';
 import { StatusPill } from '@/components/dashboard/status-pill';
-import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -22,7 +20,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { formatDateTime } from '@/lib/format';
 import { cleanQuery } from '@/lib/query';
@@ -86,7 +83,7 @@ export default function InquiriesIndex({
         <>
             <Head title="Pesan Masuk" />
             <div className="flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-6">
-                <PageHeader eyebrow="Operasional" title="Pesan Masuk" />
+                <PageHeader title="Pesan Masuk" />
 
                 <div className="flex flex-wrap items-center gap-3">
                     <StatusTabs
@@ -186,7 +183,7 @@ export default function InquiriesIndex({
                                             }}
                                         >
                                             <MessageSquareReply />
-                                            Balas
+                                            Tindak lanjut
                                         </Button>
                                     </div>
                                 </div>
@@ -201,9 +198,9 @@ export default function InquiriesIndex({
             <Dialog open={replyOpen} onOpenChange={setReplyOpen}>
                 <DialogContent className="rounded-2xl sm:max-w-xl">
                     <DialogHeader>
-                        <DialogTitle>Balas {replying?.name}</DialogTitle>
+                        <DialogTitle>Tindak lanjut {replying?.name}</DialogTitle>
                         <DialogDescription>
-                            Balasan dikirim lewat email ke {replying?.email}.
+                            Hubungi customer lewat {replying?.email}{replying?.phone ? ` atau ${replying.phone}` : ''}, lalu tandai pesan ini sudah dibalas.
                         </DialogDescription>
                     </DialogHeader>
                     {replying && (
@@ -214,30 +211,11 @@ export default function InquiriesIndex({
                             onSuccess={() => setReplyOpen(false)}
                             className="grid gap-4"
                         >
-                            {({ processing, errors }) => (
+                            {({ processing }) => (
                                 <>
                                     <blockquote className="max-h-32 overflow-y-auto rounded-xl bg-muted px-4 py-3 text-sm whitespace-pre-line text-muted-foreground">
                                         {replying.message}
                                     </blockquote>
-                                    <div className="grid gap-2">
-                                        <Label htmlFor="reply-message">
-                                            Balasan
-                                        </Label>
-                                        <textarea
-                                            id="reply-message"
-                                            name="message"
-                                            required
-                                            maxLength={2000}
-                                            autoFocus
-                                            className={`${textareaClass} min-h-40`}
-                                            aria-invalid={
-                                                errors.message
-                                                    ? true
-                                                    : undefined
-                                            }
-                                        />
-                                        <InputError message={errors.message} />
-                                    </div>
                                     <DialogFooter className="gap-2">
                                         <Button
                                             type="button"
@@ -252,7 +230,7 @@ export default function InquiriesIndex({
                                             disabled={processing}
                                         >
                                             {processing && <Spinner />}
-                                            Kirim balasan
+                                            Tandai sudah dibalas
                                         </Button>
                                     </DialogFooter>
                                 </>

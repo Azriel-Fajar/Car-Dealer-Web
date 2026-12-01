@@ -28,9 +28,9 @@ class CatalogSeeder extends Seeder
             ->mapWithKeys(fn (string $name) => [$name => Brand::updateOrCreate(['slug' => Str::slug($name)], ['name' => $name])]);
 
         $showrooms = collect([
-            ['Pemecut Motors Jakarta Selatan', 'Jakarta', 'Jl. TB Simatupang No. 18, Jakarta Selatan', '021-5550-1001', -6.2896, 106.8228],
-            ['Pemecut Motors Bandung', 'Bandung', 'Jl. Asia Afrika No. 45, Bandung', '022-5550-2002', -6.9218, 107.6071],
-            ['Pemecut Motors Surabaya', 'Surabaya', 'Jl. Basuki Rahmat No. 77, Surabaya', '031-5550-3003', -7.2655, 112.7402],
+            ['AFA Motors Jakarta Selatan', 'Jakarta', 'Jl. TB Simatupang No. 18, Jakarta Selatan', '021-5550-1001', -6.2896, 106.8228],
+            ['AFA Motors Bandung', 'Bandung', 'Jl. Asia Afrika No. 45, Bandung', '022-5550-2002', -6.9218, 107.6071],
+            ['AFA Motors Surabaya', 'Surabaya', 'Jl. Basuki Rahmat No. 77, Surabaya', '031-5550-3003', -7.2655, 112.7402],
         ])->map(fn (array $s) => Showroom::updateOrCreate(
             ['name' => $s[0]],
             ['city' => $s[1], 'address' => $s[2], 'phone' => $s[3], 'lat' => $s[4], 'lng' => $s[5]],

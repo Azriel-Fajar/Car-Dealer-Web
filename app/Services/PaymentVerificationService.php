@@ -9,8 +9,6 @@ use App\Exceptions\InvalidOrderTransition;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\User;
-use App\Notifications\PaymentApproved;
-use App\Notifications\PaymentRejected;
 use Illuminate\Support\Facades\DB;
 
 class PaymentVerificationService
@@ -40,8 +38,6 @@ class PaymentVerificationService
             return $order;
         });
 
-        $order->user->notify(new PaymentApproved($order));
-
         return $order;
     }
 
@@ -63,8 +59,6 @@ class PaymentVerificationService
 
             return $order;
         });
-
-        $order->user->notify(new PaymentRejected($order, $note));
 
         return $order;
     }
