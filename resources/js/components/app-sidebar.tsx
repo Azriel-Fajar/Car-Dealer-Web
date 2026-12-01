@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     BarChart3,
+    Bot,
     CalendarClock,
     CarFront,
     ExternalLink,
@@ -30,6 +31,7 @@ import {
 import { navItemsFor } from '@/lib/dashboard-nav';
 import type { DashboardNavItem } from '@/lib/dashboard-nav';
 import { dashboard, home } from '@/routes';
+import { index as aiAdvisorIndex } from '@/routes/dashboard/ai-advisor';
 import { index as brandsIndex } from '@/routes/dashboard/brands';
 import { index as carsIndex } from '@/routes/dashboard/cars';
 import { index as categoriesIndex } from '@/routes/dashboard/categories';
@@ -80,6 +82,12 @@ const masterDataNavItems: DashboardNavItem[] = [
         title: 'Laporan',
         href: reportsIndex(),
         icon: BarChart3,
+        roles: ['admin'],
+    },
+    {
+        title: 'AI Advisor',
+        href: aiAdvisorIndex(),
+        icon: Bot,
         roles: ['admin'],
     },
 ];

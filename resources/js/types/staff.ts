@@ -44,3 +44,27 @@ export type MonthlyRow = {
 };
 
 export type TopModel = { car_name: string; sold: number; sales_value: number };
+
+export type AiAdvisorLog = {
+    id: number;
+    user: string | null;
+    question: string;
+    reply_excerpt: string | null;
+    recommended_car_ids: number[];
+    tokens: number;
+    status: {
+        value: string;
+        label: string;
+        tone: 'warning' | 'info' | 'success' | 'neutral' | 'danger';
+    };
+    block_reason: string | null;
+    created_at: string;
+};
+
+export type AiAdvisorDay = {
+    date: string;
+    label: string;
+    requests: number;
+    tokens: number;
+    blocked: number;
+};

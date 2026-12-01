@@ -1,4 +1,5 @@
 import { usePage } from '@inertiajs/react';
+import AiAdvisor from '@/components/public/ai-advisor';
 import CursorFollower from '@/components/public/cursor-follower';
 import PageTransition from '@/components/public/page-transition';
 import SiteFooter from '@/components/public/site-footer';
@@ -54,6 +55,7 @@ export default function PublicLayout({
             <SiteFooter />
             <PageTransition />
             <CursorFollower />
+            <AiAdvisor />
         </div>
     );
 }

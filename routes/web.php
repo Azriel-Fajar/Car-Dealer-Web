@@ -3,6 +3,7 @@
 use App\Http\Controllers\Account\AccountController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\PaymentProofController;
+use App\Http\Controllers\Public\AiAdvisorController;
 use App\Http\Controllers\Public\CarCatalogController;
 use App\Http\Controllers\Public\CarDetailController;
 use App\Http\Controllers\Public\CompareController;
@@ -23,6 +24,9 @@ Route::get('/compare', CompareController::class)->name('compare');
 
 Route::get('/contact', [ContactController::class, 'show'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:inquiries')->name('contact.store');
+
+Route::post('/ai-advisor/messages', [AiAdvisorController::class, 'store'])->middleware('throttle:ai-advisor')->name('ai-advisor.store');
+Route::delete('/ai-advisor/messages', [AiAdvisorController::class, 'destroy'])->name('ai-advisor.destroy');
 
 Route::get('/home', RoleHomeController::class)->middleware('auth')->name('role-home');
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Dashboard\AiAdvisorController;
 use App\Http\Controllers\Dashboard\BrandController;
 use App\Http\Controllers\Dashboard\CarColorController;
 use App\Http\Controllers\Dashboard\CarController;
@@ -69,4 +70,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('dashboard')->name('dashboard.
     Route::resource('users', UserController::class)->except(['create', 'show', 'edit']);
 
     Route::get('reports', ReportController::class)->name('reports.index');
+
+    Route::get('ai-advisor', [AiAdvisorController::class, 'index'])->name('ai-advisor.index');
+    Route::put('ai-advisor/settings', [AiAdvisorController::class, 'updateSettings'])->name('ai-advisor.settings');
+    Route::delete('ai-advisor/logs', [AiAdvisorController::class, 'destroyLogs'])->name('ai-advisor.logs.destroy');
 });

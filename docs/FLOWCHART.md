@@ -88,7 +88,7 @@ flowchart TD
 
 ## Alur Admin
 
-Master data sudah berjalan sejak Fase 2, tugas staf dan laporan sejak Fase 5; kontrol AI Advisor masih rencana.
+Master data sudah berjalan sejak Fase 2, tugas staf dan laporan sejak Fase 5, kontrol AI Advisor sejak Fase 6.
 
 ```mermaid
 flowchart TD
@@ -97,7 +97,7 @@ flowchart TD
     dashboard --> master["Kelola master data (hanya admin)"]
     dashboard --> users["Users dan role"]
     dashboard --> reports["Laporan per tahun /dashboard/reports"]
-    dashboard --> advisor["Kontrol AI Advisor (Fase 6)"]
+    dashboard --> advisor["AI Advisor /dashboard/ai-advisor"]
     master --> brands["Brands: nama dan logo"]
     master --> categories["Categories"]
     master --> showrooms["Showrooms: kota, alamat, koordinat"]
@@ -119,7 +119,8 @@ flowchart TD
     reports --> status_mix["Jumlah per status order dan test drive"]
     advisor --> kill_switch["Kill switch"]
     advisor --> budget["Budget token harian"]
-    advisor --> logs["Log dan statistik"]
+    advisor --> logs["Log, filter status, dan grafik 14 hari"]
+    advisor --> purge["Hapus semua log"]
 ```
 
 ## Booking Test Drive
@@ -250,34 +251,49 @@ sequenceDiagram
 
 ## Pipeline AI Advisor
 
+Urutan sesuai `Public\AiAdvisorController` (gerbang 1 sampai 5 berjalan sebelum filter; hanya yang lolos semua gerbang sampai ke OpenAI). Rate limit dan validasi berjalan lebih dulu sebagai middleware dan FormRequest.
+
 ```mermaid
 flowchart TD
-    req(["POST /ai-advisor/messages"]) --> g1{"1. throttle:ai-advisor"}
-    g1 -->|limit lewat| r429["429 + pesan ramah dan countdown"]
-    g1 -->|lolos| g2{"2. Validasi FormRequest"}
-    g2 -->|tidak valid| invalid["422 validasi gagal"]
-    g2 -->|valid| g3{"3. Kill switch dan budget harian"}
-    g3 -->|mati atau budget habis| off["Advisor nonaktif"]
-    g3 -->|aktif| g4{"4. Lockout abuse"}
-    g4 -->|terkunci 24 jam| locked["Ditolak: lockout"]
-    g4 -->|bebas| g5{"5. Turnstile (pesan pertama guest)"}
-    g5 -->|gagal| bot["Ditolak: verifikasi bot gagal"]
-    g5 -->|lolos| g6{"6. Cache::lock satu request aktif per sesi"}
-    g6 -->|sedang diproses| busy["Ditolak: request paralel"]
-    g6 -->|lock didapat| g6b{"6b. AdvisorInputFilter"}
-    g6b -->|karakter, pola kode atau link| blocked["status=blocked + block_reason (tidak dikirim ke OpenAI)"]
-    g6b -->|prompt injection| flagged_inj["Ditolak + dihitung sebagai flag"]
-    g6b -->|bersih| g7{"7. OpenAI Moderation (input)"}
-    g7 -->|flagged| flagged_mod["Ditolak + flag, 3 flag per jam jadi lockout 24 jam"]
-    g7 -->|aman| g8["8. Susun konteks: katalog published dan riwayat 10 pesan dari session"]
-    g8 --> g9["9. Panggil gpt-4o-mini: structured output tanpa tools"]
-    g9 --> g10{"10. topic = off_topic?"}
-    g10 -->|ya| off_topic["Balasan baku, teks AI dibuang"]
-    g10 -->|tidak| g11["11. AdvisorOutputSanitizer"]
-    g11 --> g12["12. Buang car_ids yang bukan mobil published"]
-    g12 --> g13["13. Tulis ai_chat_logs"]
-    off_topic --> g13
-    g13 --> g14(["14. Kembalikan teks dan data kartu mobil"])
+    req(["POST /ai-advisor/messages"]) --> rl{"throttle:ai-advisor: guest 5 per menit dan 20 per hari, user 10 dan 60, global 1000 per hari"}
+    rl -->|limit lewat| r429["429 JSON + Retry-After (log rate_limited paling banyak 1 per menit per IP)"]
+    rl -->|lolos| fr{"AdvisorMessageRequest: message wajib, maks 500"}
+    fr -->|tidak valid| invalid["422 galat validasi"]
+    fr -->|valid| g1{"1. Kill switch dan budget token harian"}
+    g1 -->|mati atau budget habis| off["503 nonaktif atau kuota habis"]
+    g1 -->|aktif| g2{"2. Lockout abuse (hash IP atau session)"}
+    g2 -->|terkunci 24 jam| locked["429 akses dikunci sementara"]
+    g2 -->|bebas| g3{"3. Honeypot website terisi?"}
+    g3 -->|ya| bot["422 ditolak, log blocked alasan bot"]
+    g3 -->|tidak| g3b{"Guest, Turnstile aktif, belum terverifikasi?"}
+    g3b -->|ya, token gagal| tfail["422 verifikasi anti-bot gagal"]
+    g3b -->|tidak perlu atau lolos, session verified| g4{"4. Giliran session sudah 20?"}
+    g4 -->|ya| long["422 mulai ulang percakapan"]
+    g4 -->|belum| g5{"5. Cache::lock 30 detik per session"}
+    g5 -->|sedang diproses| busy["409 tunggu jawaban sebelumnya"]
+    g5 -->|lock didapat| g6{"6. AdvisorInputFilter"}
+    g6 -->|HTML, SQL, kode, link, karakter tidak valid| blocked["422, log blocked + alasan, tidak dikirim ke OpenAI"]
+    g6 -->|prompt injection| inj["422, log blocked prompt_injection, dihitung flag"]
+    g6 -->|bersih| cache{"Pertanyaan pertama dan ada di cache jawaban 10 menit?"}
+    cache -->|ya| cards
+    cache -->|tidak| g7{"7. OpenAI Moderation omni-moderation-latest"}
+    g7 -->|flagged| flagged["422, log flagged, dihitung flag"]
+    g7 -->|aman| g8["8. Susun prompt: aturan, katalog published, riwayat 10 pesan, canary acak, pertanyaan dalam delimiter"]
+    g8 --> g9{"9. gpt-4o-mini json_schema strict tanpa tools"}
+    g9 -->|OpenAI gagal atau key kosong| unavail["503 advisor sedang sibuk, log error"]
+    g9 -->|respons| g10{"10. AdvisorOutputSanitizer"}
+    g10 -->|skema tidak cocok| fallback["Pesan cadangan, log error invalid_output"]
+    g10 -->|canary bocor| leak["422 penolakan, log blocked prompt_leak, dihitung flag"]
+    g10 -->|sesuai| g11{"11. topic = off_topic?"}
+    g11 -->|ya| offtopic["Penolakan baku, teks model dibuang"]
+    g11 -->|tidak| cards["12. car_ids dicocokkan ke database: hanya published, maks 3, kartu dari DB"]
+    cards --> g13["13. Tulis ai_chat_logs, simpan cache jawaban bila pertanyaan pertama"]
+    offtopic --> g13
+    g13 --> g14(["14. JSON reply dan cars; riwayat dan turns diperbarui di session"])
+    flagged --> lock3{"3 flag dalam 60 menit?"}
+    inj --> lock3
+    leak --> lock3
+    lock3 -->|ya| lockset["Kunci hash IP dan session 24 jam"]
 ```
 
 ## ERD
@@ -498,23 +514,23 @@ erDiagram
         bigint handled_by FK
     }
 
-    %% Direncanakan Fase 6
+    %% Fase 6: satu baris per pesan yang diproses; ip_hash dan session_id_hash berupa HMAC
     ai_chat_logs {
         bigint id PK
         bigint user_id FK
-        string ip_hash
-        string session_id_hash
+        char ip_hash
+        char session_id_hash
         string question
         string reply_excerpt
         json recommended_car_ids
         int prompt_tokens
         int completion_tokens
-        enum status
+        string status
         string block_reason
         datetime created_at
     }
 
-    %% Direncanakan Fase 6
+    %% Fase 6: kunci ai_advisor_enabled dan ai_daily_token_budget
     settings {
         bigint id PK
         string key UK
@@ -536,19 +552,21 @@ flowchart LR
         routes["Routes (routes/web.php, routes/dashboard.php)"]
         mw["Middleware: role, EnsureUserIsActive, SecurityHeaders"]
         controllers["Controllers dan Fortify"]
-        services["Services dan Policies (rencana, Fase 4 dst)"]
+        services["Services dan Policies (termasuk app/Services/Ai)"]
         routes --> mw --> controllers --> services
     end
 
     db[("MariaDB: car_dealer")]
     storage_public[/"Storage disk public"/]
     storage_private[/"Storage disk private (bukti transfer)"/]
-    openai["OpenAI API (Fase 6)"]
+    openai["OpenAI API (chat dan moderation)"]
+    turnstile["Cloudflare Turnstile (opsional)"]
 
     pages <-->|Inertia| routes
     controllers <--> db
     services <--> db
     services --> storage_public
     services --> storage_private
-    services -.->|Fase 6| openai
+    services -->|HTTP client| openai
+    services -.->|opsional| turnstile
 ```

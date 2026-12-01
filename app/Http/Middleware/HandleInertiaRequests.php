@@ -10,6 +10,7 @@ use App\Enums\TestDriveStatus;
 use App\Models\Inquiry;
 use App\Models\Payment;
 use App\Models\TestDrive;
+use App\Services\Ai\AdvisorGuard;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -51,6 +52,13 @@ class HandleInertiaRequests extends Middleware
                 'wishlist' => fn () => $this->wishlistIds($request),
             ],
             'dashboard' => fn () => $this->dashboardCounts($request),
+            // Public, non-secret values only: the Turnstile site key is meant for the browser.
+            'aiAdvisor' => fn () => [
+                'enabled' => app(AdvisorGuard::class)->enabled(),
+                'turnstile_site_key' => $request->user() === null && filled(config('services.turnstile.secret_key'))
+                    ? config('services.turnstile.site_key')
+                    : null,
+            ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

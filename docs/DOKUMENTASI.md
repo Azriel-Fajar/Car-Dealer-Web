@@ -1,6 +1,6 @@
 # Dokumentasi Teknis — Pemecut Motors
 
-> Draf Fase 3 (Situs publik). Dokumen ini diperbarui di akhir setiap fase dan difinalisasi di Fase 7. Bagian yang dikerjakan di fase berikutnya ditandai `_(Direncanakan — Fase N)_` beserta ringkasan dari spesifikasi (`docs/superpowers/specs/2026-11-20-car-dealer-design.md`). Diagram ada di [FLOWCHART.md](FLOWCHART.md).
+> Draf Fase 6 (AI Car Advisor). Dokumen ini diperbarui di akhir setiap fase dan difinalisasi di Fase 7. Bagian yang dikerjakan di fase berikutnya ditandai `_(Direncanakan — Fase N)_` beserta ringkasan dari spesifikasi (`docs/superpowers/specs/2026-11-20-car-dealer-design.md`). Diagram ada di [FLOWCHART.md](FLOWCHART.md).
 
 ## Ringkasan Proyek & Pemetaan Syarat Tugas
 
@@ -16,7 +16,7 @@ Pemetaan ke syarat tugas dosen:
 | 4     | Autentikasi session; user lain tidak boleh punya akses sama | Fortify + `SESSION_DRIVER=database` + tabel `sessions` + middleware `EnsureRole` (`role:customer`, `role:admin,sales`)                                                                                                                                                                                                                                                                                                                                | `app/Providers/FortifyServiceProvider.php`, `config/session.php`, `app/Http/Middleware/EnsureRole.php`, `routes/web.php` |
 | 5     | Semua fitur CRUD                                            | Sudah berjalan (Fase 2), semuanya oleh admin di `/dashboard`: CRUD Brands, Categories, Showrooms, Users, dan Cars (+warna, opsi, foto, hotspot; hapus bersifat soft delete + pulihkan). Fase 3 menambah Inquiries (dibuat guest lewat `/contact`). Fase 4–5 menambah Orders (checkout customer, proses staf), Payments (upload customer, verifikasi staf), Wishlist, Test drives (booking customer, kelola staf), dan pengelolaan Inquiries oleh staf | Lihat bagian "Fitur per Halaman & Daftar CRUD"; `app/Http/Controllers/Dashboard/`, `tests/Feature/Dashboard/`            |
 | 6     | Sesuai tema                                                 | Dealer mobil: katalog, configurator, checkout booking fee, test drive, AI advisor                                                                                                                                                                                                                                                                                                                                                                     | Spesifikasi, bagian "Halaman & desain"                                                                                   |
-| 7     | Tampilan + fungsionalitas sesuai alur bisnis                | Tiga layout (public, account, dashboard), dashboard master data dan operasional staf sudah berjalan; alur order end-to-end dengan state machine + email notifikasi (Fase 4–5)                                                                                                                                                                                                                                                                         | `resources/js/layouts/`, [FLOWCHART.md](FLOWCHART.md)                                                                    |
+| 7     | Tampilan + fungsionalitas sesuai alur bisnis                | Tiga layout (public, account, dashboard), dashboard master data dan operasional staf sudah berjalan; alur order end-to-end dengan state machine + email notifikasi (Fase 4–5), AI Car Advisor dengan kontrol admin (Fase 6)                                                                                                                                                                                                                                                                         | `resources/js/layouts/`, [FLOWCHART.md](FLOWCHART.md)                                                                    |
 | 8     | Kode di GitHub                                              | `github.com/Azriel-Fajar/Car-Dealer` (repo ini)                                                                                                                                                                                                                                                                                                                                                                                                       | `.git` (commit dilakukan manual oleh user)                                                                               |
 | Bonus | Deploy                                                      | Vercel + MySQL cloud _(Direncanakan — Fase 8)_                                                                                                                                                                                                                                                                                                                                                                                                        | Bagian "Deploy"                                                                                                          |
 
@@ -76,6 +76,14 @@ Asumsi: Windows, XAMPP terpasang. Perintah di bawah memakai Git Bash.
     MAIL_MAILER=log
     ```
     `.env` tidak boleh di-commit (sudah di `.gitignore`).
+4. _(Opsional, AI Car Advisor, Fase 6)_ Isi kunci OpenAI dan Turnstile langsung di `.env` lokal Anda (nilai asli tidak boleh masuk Git, `.env.example` hanya berisi placeholder kosong):
+    ```ini
+    OPENAI_API_KEY=
+    OPENAI_MODEL=gpt-4o-mini
+    TURNSTILE_SITE_KEY=
+    TURNSTILE_SECRET_KEY=
+    ```
+    Tanpa `OPENAI_API_KEY`, widget tetap tampil tetapi setiap pertanyaan dijawab "Advisor sedang sibuk". Buat key di dashboard OpenAI dan atur batas biaya bulanan di sana. Turnstile opsional: isi **kedua** kunci (dari dashboard Cloudflare) untuk mengaktifkannya; bila salah satu kosong, chatbot memakai honeypot dan rate limit saja. Opsional `OPENAI_BASE_URL` (bawaan `https://api.openai.com/v1`) di `config/services.php` bila perlu proxy.
 
 ### 3. Migrasi, seed, dan menjalankan aplikasi
 
@@ -148,7 +156,7 @@ tests/{Feature,Unit}/
 
 ### Laravel, Inertia, React
 
-Laravel menangani routing, middleware, Eloquent, dan session. Route halaman memakai `Route::inertia(path, component)` (atau controller yang mengembalikan `Inertia::render`). Inertia mengirim nama komponen (mis. `public/home`) beserta props, lalu React me-render file di `resources/js/pages/`. Props yang dibagikan ke semua halaman (`HandleInertiaRequests::share`): `name` (dari `config('dealer.brand_name')`), `auth.user`, dan `sidebarOpen`. Navigasi antar halaman memakai Inertia tanpa reload penuh.
+Laravel menangani routing, middleware, Eloquent, dan session. Route halaman memakai `Route::inertia(path, component)` (atau controller yang mengembalikan `Inertia::render`). Inertia mengirim nama komponen (mis. `public/home`) beserta props, lalu React me-render file di `resources/js/pages/`. Props yang dibagikan ke semua halaman (`HandleInertiaRequests::share`): `name` (dari `config('dealer.brand_name')`), `auth.user`, `sidebarOpen`, dan (Fase 6) `aiAdvisor` = `{enabled, turnstile_site_key}`. `turnstile_site_key` hanya berisi nilai bila pengunjung guest dan kunci Turnstile terisi (site key memang untuk browser); secret key dan API key OpenAI tidak pernah dibagikan. Navigasi antar halaman memakai Inertia tanpa reload penuh.
 
 ### Peta layout (`resources/js/app.tsx`)
 
@@ -328,14 +336,18 @@ Rumus harga (hanya dihitung server oleh `App\Services\PricingService`; `quoteCon
 
 Slot dari `config('dealer.test_drive')`: `slots` = 09:00, 11:00, 13:00, 15:00; tanggal besok sampai `max_days_ahead` (30) hari. Timezone aplikasi diset `Asia/Jakarta` (`APP_TIMEZONE`, default di `config/app.php`) supaya jadwal, filter "hari ini", dan kode order bulanan mengikuti jam Indonesia.
 
-### Tabel lain dari spesifikasi
+### Tabel AI Advisor (Fase 6, sesuai implementasi)
 
-Tabel di bawah belum dibuat. ERD lengkap ada di [FLOWCHART.md](FLOWCHART.md#erd).
+Dibuat oleh migrasi `2026_12_02_000001_create_ai_chat_logs_table` dan `2026_12_02_000002_create_settings_table`. ERD ada di [FLOWCHART.md](FLOWCHART.md#erd).
 
-| Tabel          | Kolom penting                                                                                                                                              | Fase       |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `ai_chat_logs` | user_id?, ip_hash, session_id_hash, question, reply_excerpt, recommended_car_ids JSON, prompt_tokens, completion_tokens, status, block_reason?, created_at | _(Fase 6)_ |
-| `settings`     | key, value (mis. `ai_advisor_enabled`, `ai_daily_token_budget`)                                                                                            | _(Fase 6)_ |
+| Tabel          | Kolom                                                                                                                                                                                                                                                                                                                                         | Catatan                                                                                                                                                |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ai_chat_logs` | `user_id` (nullable, FK `users`, `nullOnDelete`), `ip_hash` char(64) index, `session_id_hash` char(64) index, `question` string(500), `reply_excerpt` string(500) nullable, `recommended_car_ids` JSON nullable, `prompt_tokens` dan `completion_tokens` unsigned int (default 0), `status` string(20) index, `block_reason` string(30) nullable, `created_at` (tanpa `updated_at`) | Satu baris per pesan yang diproses. IP dan session id disimpan sebagai HMAC-SHA256 dengan `APP_KEY` (`AdvisorIdentity`), bukan nilai mentah          |
+| `settings`     | `key` string unik, `value` text nullable                                                                                                                                                                                                                                                                                                      | Penyimpanan key-value umum lewat `Setting::get()` dan `Setting::put()`. Kunci yang dipakai: `ai_advisor_enabled` (`1`/`0`) dan `ai_daily_token_budget` |
+
+Enum `App\Enums\AiChatStatus` (memakai `HasOptions`, plus `tone()` untuk warna pill): `ok` (Berhasil), `flagged` (Ditandai, kena Moderation), `blocked` (Diblokir, ditolak filter, honeypot, atau kebocoran prompt), `rate_limited` (Kena Limit), `error` (Error, OpenAI tidak tersedia atau keluaran tidak valid). Kolom `block_reason` berisi alasan singkat: `html`, `sql`, `code`, `url`, `prompt_injection`, `invalid_chars`, `empty`, `too_long`, `bot`, `moderation`, `prompt_leak`, `off_topic`, `invalid_output`, `unavailable`, atau `cache`.
+
+Nilai bawaan ada di `config('dealer.ai_advisor')` (`enabled` true, `daily_token_budget` 200.000, `max_input_chars` 500, `max_output_tokens` 400, `max_reply_chars` 1.200, `history_messages` 10, `max_turns` 20, `max_cards` 3, `answer_cache_minutes` 10, `limits.*`, `lockout.*`). Kill switch dan budget harian yang disimpan di tabel `settings` (diubah admin) mengalahkan nilai bawaan config.
 
 ## Workflow Bisnis & State Machine
 
@@ -344,7 +356,7 @@ Ringkasan per role (detail visual di [FLOWCHART.md](FLOWCHART.md)). Alur penjual
 - **Guest ke customer** ([diagram](FLOWCHART.md#alur-guest--customer)): menjelajah katalog, filter, compare; configure mobil (disimpan di session); checkout memaksa login/registrasi lalu kembali ke checkout; isi kontak, skema bayar (cash atau kredit dengan DP dan tenor), pickup atau delivery; order dibuat dengan status `pending_payment`; transfer booking fee lalu upload bukti, status menjadi `waiting_verification`; setelah sales approve menjadi `booking_paid`, bila ditolak customer upload ulang; customer memantau timeline di `/account`.
 - **Sales** ([diagram](FLOWCHART.md#verifikasi-pembayaran--proses-order-sales)) (Fase 5): antrean Verifikasi Pembayaran `/dashboard/payments` (lihat bukti di dialog, approve atau reject dengan alasan 5–200 karakter) → order `booking_paid`; "Tugaskan ke saya" mengisi `sales_id`; tombol "Tandai: Diproses" lalu "Tandai: Unit Siap"; "Catat pelunasan" (nominal default `subtotal − booking_fee`, diterima via rekening dealer/Tunai/Leasing) membuat payment `remaining` berstatus `approved` dan menyelesaikan order (`completed`); "Batalkan" wajib alasan. Kelola test drive dan balas inquiry. Semua aksi lewat `App\Services\PaymentVerificationService` dan `App\Services\OrderFulfillmentService` (row lock `lockForUpdate`, transisi lewat `OrderStatusService`).
 - **Stok**: approve booking fee mengambil satu unit (`CarStockService::reserve`, stok 0 → mobil `sold_out`); membatalkan order yang sudah `booking_paid`/`processing`/`ready` mengembalikan unit (`release`, `sold_out` → `published`).
-- **Admin** ([diagram](FLOWCHART.md#alur-admin)): master data (Brand, Kategori, Showroom, Pengguna, Mobil) sejak Fase 2; semua tugas sales dan **Laporan** `/dashboard/reports` (Fase 5). Kontrol AI Advisor menyusul _(Fase 6)_.
+- **Admin** ([diagram](FLOWCHART.md#alur-admin)): master data (Brand, Kategori, Showroom, Pengguna, Mobil) sejak Fase 2; semua tugas sales dan **Laporan** `/dashboard/reports` (Fase 5). **AI Advisor** `/dashboard/ai-advisor` (Fase 6): statistik pemakaian, log percakapan, kill switch, budget token harian, hapus semua log.
 - **Test drive** ([diagram](FLOWCHART.md#booking-test-drive)) (Fase 5): customer klik "Jadwalkan Test Drive" di detail mobil (`published`) → dialog pilih showroom, tanggal, jam → `requested`. Guest diarahkan ke `GET /cars/{slug}/test-drive` (butuh login) yang setelah login kembali ke detail dengan `?jadwal=1` sehingga dialog langsung terbuka. Satu booking aktif per customer per mobil; slot (mobil + showroom + waktu) yang sudah aktif ditolak. Customer bisa membatalkan selama jadwal belum lewat. Staf: konfirmasi (`requested → confirmed`), ubah jadwal (otomatis `confirmed`), tandai selesai (`confirmed → completed`), batalkan.
 - **Status order** ([diagram](FLOWCHART.md#state-diagram-status-order)): `pending_payment` → `waiting_verification` | `cancelled`; `waiting_verification` → `booking_paid` | `pending_payment` (reject) | `cancelled`; `booking_paid` → `processing` | `cancelled`; `processing` → `ready` | `cancelled`; `ready` → `completed` | `cancelled`; `completed` dan `cancelled` final. Transisi hanya lewat `OrderStatusService::transition` (transaksi, validasi `ALLOWED`, melempar `InvalidOrderTransition`) yang menulis `order_status_histories` (dengan `changed_by`). Staf hanya boleh memindah manual ke `processing`, `ready`, `cancelled`; `booking_paid`/`pending_payment` hanya lewat verifikasi pembayaran, `completed` hanya lewat catat pelunasan.
 - **Status pembayaran** ([diagram](FLOWCHART.md#state-diagram-status-pembayaran)): `submitted` (upload customer) → `approved` atau `rejected` (staf, mengisi `verified_by`, `verified_at`, `rejection_note`). Pembayaran yang sudah diverifikasi tidak bisa diverifikasi ulang.
@@ -365,6 +377,8 @@ Sumber: `php artisan route:list --except-vendor` (route aplikasi) dan route Fort
 | GET      | `/compare`                                | `compare`                               | -                                                  | Publik                                              |
 | GET      | `/contact`                                | `contact`                               | -                                                  | Publik                                              |
 | POST     | `/contact`                                | `contact.store`                         | `throttle:inquiries`                               | Publik                                              |
+| POST     | `/ai-advisor/messages`                    | `ai-advisor.store`                      | `throttle:ai-advisor`                              | Publik (guest dan semua role; limit berbeda)        |
+| DELETE   | `/ai-advisor/messages`                    | `ai-advisor.destroy`                    | -                                                  | Publik (mengosongkan riwayat percakapan di session) |
 | GET      | `/home`                                   | `role-home`                             | `auth`                                             | Semua role login (redirect sesuai role)             |
 | GET      | `/account`                                | `account`                               | `auth`, `role:customer`                            | customer                                            |
 | GET      | `/cars/{car:slug}/configure`              | `cars.configure`                        | -                                                  | Publik (hanya mobil `published`)                    |
@@ -440,7 +454,7 @@ Parameter query indeks: `q` (cari), `page`; mobil juga `brand`, `category`, `sta
 
 ### Route dashboard operasional (Fase 5)
 
-Semua memakai `auth` + `role:admin,sales`, kecuali Laporan (`role:admin`).
+Semua memakai `auth` + `role:admin,sales`, kecuali Laporan dan AI Advisor (`role:admin`).
 
 | Method | URL                                           | Name                               | Controller                                        |
 | ------ | --------------------------------------------- | ---------------------------------- | ------------------------------------------------- |
@@ -462,6 +476,9 @@ Semua memakai `auth` + `role:admin,sales`, kecuali Laporan (`role:admin`).
 | DELETE | `/dashboard/inquiries/{inquiry}`              | `dashboard.inquiries.destroy`      | `Dashboard\InquiryController@destroy`             |
 | GET    | `/dashboard/customers`                        | `dashboard.customers.index`        | `Dashboard\CustomerController@index`              |
 | GET    | `/dashboard/reports`                          | `dashboard.reports.index`          | `Dashboard\ReportController` (admin saja)         |
+| GET    | `/dashboard/ai-advisor`                       | `dashboard.ai-advisor.index`       | `Dashboard\AiAdvisorController` (admin saja)      |
+| PUT    | `/dashboard/ai-advisor/settings`              | `dashboard.ai-advisor.settings`    | `Dashboard\AiAdvisorController` (admin saja)      |
+| DELETE | `/dashboard/ai-advisor/logs`                  | `dashboard.ai-advisor.logs.destroy`| `Dashboard\AiAdvisorController` (admin saja)      |
 
 Query: pembayaran `status` (`submitted` default, `approved`, `rejected`) dan `q`; pesanan `status`, `q`; test drive `status`, `when` (`today`, `upcoming`, `past`), `q`; inquiry `status`, `q`; laporan `year`. Shared prop `dashboard` (staf saja, lazy) berisi `pending_payments`, `new_inquiries`, `requested_test_drives` untuk badge sidebar.
 
@@ -503,7 +520,7 @@ Query: pembayaran `status` (`submitted` default, `approved`, `rejected`) dan `q`
 
 Catatan route publik Fase 3: `/cars/{car:slug}` memakai route-model binding lewat `slug` dan mengembalikan 404 untuk mobil `draft`, soft-deleted, atau slug yang tidak dikenal; `POST /contact` dibatasi limiter `inquiries` (lihat bagian Keamanan). Tabel di atas dibuat ulang dari `php artisan route:list --except-vendor`.
 
-Route fase berikutnya (checkout, order, dashboard operasional, `POST /ai-advisor/messages`) belum ada _(Direncanakan — Fase 4 s.d. 6)_. Setelah mengubah route, jalankan `php artisan wayfinder:generate --with-form` agar fungsi route TypeScript ikut diperbarui.
+Semua route fase 1–6 sudah ada; route AI Advisor publik (`POST` dan `DELETE /ai-advisor/messages`) ditambahkan di Fase 6, dan `/dashboard/ai-advisor*` ada di tabel dashboard di bawah. Setelah mengubah route, jalankan `php artisan wayfinder:generate --with-form` agar fungsi route TypeScript ikut diperbarui.
 
 ## Fitur per Halaman & Daftar CRUD
 
@@ -551,13 +568,31 @@ Fixture yang direproduksi kedua sisi: harga 485.000.000, DP 30%, tenor 36, bunga
 
 **Compare dan tray.** Isi perbandingan hidup di URL (`/compare?cars=slug-a,slug-b,slug-c`) sehingga bisa dibagikan. Tray sisi klien (`localStorage` kunci `pm-compare`, daftar `{slug, name}`) memuat maksimal 3 mobil unik: menambah yang keempat ditolak dengan toast, menambah mobil yang sama dua kali tidak menggandakan. Server membuang slug yang tidak dikenal, `draft`, atau soft-deleted sebelum memotong ke 3, sehingga data tray basi (mobil yang kemudian di-unpublish) hilang dari halaman, dan halaman menyelaraskan tray dengan hasilnya. `cars` yang bukan string menghasilkan halaman kosong dengan tautan ke `/cars`.
 
-**Inquiry** (`POST /contact`, `InquiryRequest`). Form memakai `<Form>` Inertia dan toast sukses lewat `Inertia::flash('toast', ...)`. Perlindungan: (1) honeypot, input `website` tersembunyi (di luar layar, `aria-hidden`, `tabindex=-1`, `autocomplete=off`); bila terisi respons dibuat persis seperti sukses tetapi tidak ada baris yang disimpan; (2) limiter `inquiries` di `AppServiceProvider`, 3 per menit dan 20 per hari per IP, bila terlampaui redirect kembali dengan toast galat "Terlalu banyak pesan terkirim. Coba lagi nanti." (bukan halaman 429); (3) `message` maksimal 2000 karakter dan teks seperti `<script>` disimpan dan dirender sebagai teks biasa. Cloudflare Turnstile menyusul di Fase 6. `?car={slug}` dan `?service=` mengisi form di muka; nilai tidak valid atau mobil `draft` diabaikan.
+**Inquiry** (`POST /contact`, `InquiryRequest`). Form memakai `<Form>` Inertia dan toast sukses lewat `Inertia::flash('toast', ...)`. Perlindungan: (1) honeypot, input `website` tersembunyi (di luar layar, `aria-hidden`, `tabindex=-1`, `autocomplete=off`); bila terisi respons dibuat persis seperti sukses tetapi tidak ada baris yang disimpan; (2) limiter `inquiries` di `AppServiceProvider`, 3 per menit dan 20 per hari per IP, bila terlampaui redirect kembali dengan toast galat "Terlalu banyak pesan terkirim. Coba lagi nanti." (bukan halaman 429); (3) `message` maksimal 2000 karakter dan teks seperti `<script>` disimpan dan dirender sebagai teks biasa. Turnstile hanya dipasang di chatbot AI Advisor (Fase 6), bukan di form inquiry; form inquiry tetap memakai honeypot dan limiter. `?car={slug}` dan `?service=` mengisi form di muka; nilai tidak valid atau mobil `draft` diabaikan.
 
 **Peta.** Leaflet vanilla (paket npm `leaflet`, tanpa `react-leaflet`) dengan tile OpenStreetMap `https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png` (atribusi wajib tampil), penanda `L.divIcon` titik ember (menghindari path ikon bawaan yang rusak di Vite), `scrollWheelZoom: false`, popup berisi nama, alamat, dan telepon, dan `map.remove()` saat unmount. CSS Leaflet hanya di-import di `showroom-map.tsx`. Tanpa baris showroom peta jatuh ke tampilan seluruh Indonesia. Aplikasi belum punya CSP, jadi tidak ada perubahan header.
 
 **Stabilitas slug mobil.** Slug mobil adalah URL publik, sehingga tidak berubah saat sebuah brand diganti namanya (hanya `brands.slug` yang ikut). Slug mobil dibuat ulang hanya ketika `brand_id`, `name`, atau `year` mobil itu sendiri diubah lewat form mobil.
 
 **Preloader dan transisi.** Preloader tampil sekali per sesi browser (`sessionStorage` `pm-preloaded`) dan dilewati pada `prefers-reduced-motion`. Karena aplikasi di-SSR, overlay selalu dirender (server dan klien sama); skrip inline di `<head>` `app.blade.php` menambah kelas `html.pm-preloaded` pada kunjungan ulang dan CSS menyembunyikan `[data-preloader]` sebelum cat pertama. Failsafe CSS murni menyembunyikan overlay setelah 4 detik bila JS tidak jalan. Tirai transisi halaman (`page-transition.tsx`) hanya muncul pada kunjungan GET Inertia ke path berbeda di origin yang sama, tanpa `only`/`except`, dengan `preserveState === false`, dan bukan prefetch; jadi filter katalog, urut, paginasi, hapus mobil dari Compare, dan kirim form tidak memunculkannya. Tirai juga tidak muncul selama preloader ada atau pada reduced motion. Kursor "Lihat" (`cursor-follower.tsx`) hanya pada `(hover: hover) and (pointer: fine)`; tombol magnetic memakai atribut `data-magnetic` dan `magnetic()` di dalam `useGsapContext` + `matchMedia`.
+
+### Widget AI Advisor (Fase 6, sudah ada)
+
+`components/public/ai-advisor.tsx` dipasang di `PublicLayout` sehingga muncul di semua halaman publik: tombol mengambang yang membuka panel chat. Klien memakai `lib/ai-advisor.ts` (`sendAdvisorMessage`, `resetAdvisor`, token XSRF dari cookie). Perilaku:
+
+- Balasan dirender sebagai teks biasa (tidak ada `dangerouslySetInnerHTML`); kartu mobil (maks 3) dibuat server dari database dan menaut ke detail mobil dan configurator.
+- Widget tidak dirender sama sekali bila `aiAdvisor.enabled` false (kill switch mati); bila server menolak pesan (budget habis, lockout, limit, filter), pesan galat dari server ditampilkan di percakapan lewat `errorFromResponse`, termasuk hitung mundur `retry_after` pada 429.
+- Input maksimum 500 karakter (`ADVISOR_MAX_CHARS`), jeda (cooldown) singkat antar kirim, dan input honeypot `website` tersembunyi yang dikirim bersama pesan.
+- Bila `turnstile_site_key` ada dan sesi belum terverifikasi, widget Turnstile dimuat dari `challenges.cloudflare.com` dan tokennya dikirim pada pesan pertama; setelah lolos, flag terverifikasi disimpan di session server.
+- Percakapan disimpan di `sessionStorage` browser, tombol mulai ulang memanggil `DELETE /ai-advisor/messages` dan membersihkan riwayat server maupun klien.
+
+### Halaman dashboard AI Advisor (Fase 6, sudah ada)
+
+| Route (admin saja)      | Komponen Inertia              | Isi                                                                                                                                                                                                                                                                 |
+| ----------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/dashboard/ai-advisor` | `dashboard/ai-advisor/index`  | Kartu hari ini (permintaan, token terpakai, ditolak), grafik 14 hari (permintaan, token, ditolak), tabel log 15 per halaman dengan filter status (pertanyaan, potongan balasan, mobil yang direkomendasikan, token, alasan blokir), kill switch, input budget token, tombol "Hapus semua log", dan penanda apakah API key OpenAI dan Turnstile sudah terisi (nilainya tidak ditampilkan) |
+
+`PUT /dashboard/ai-advisor/settings` memvalidasi `enabled` (boolean) dan `daily_token_budget` (bilangan bulat 1.000 sampai 10.000.000) lalu menyimpannya ke tabel `settings`. `DELETE /dashboard/ai-advisor/logs` menghapus semua baris `ai_chat_logs`. Menu "AI Advisor" ada di sidebar admin; sales tidak melihatnya dan mendapat 403 bila membuka URL-nya.
 
 ### Halaman customer dan configurator (Fase 4, sudah ada)
 
@@ -615,6 +650,7 @@ Sisi customer (Fase 5): tab akun baru **Test Drive** (`/account/test-drives`, ba
 | Test drives                                                                                           | Create dan batal oleh customer; konfirmasi, ubah jadwal, selesai, batal oleh staf | Sudah berjalan (Fase 5)   |
 | Inquiries                                                                                             | Create oleh guest; baca, balas (email), hapus oleh staf                           | Sudah berjalan (Fase 3–5) |
 | Customers, Reports                                                                                    | Baca oleh staf (Reports admin saja)                                               | Sudah berjalan (Fase 5)   |
+| AI Advisor (log, kill switch, budget)                                                                 | Baca log dan statistik, ubah pengaturan, hapus semua log oleh admin; create log otomatis oleh sistem | Sudah berjalan (Fase 6)   |
 | Email notifikasi (order dibuat, bukti disetujui/ditolak, status berubah, test drive, balasan inquiry) | Laravel Notifications (mail)                                                      | Sudah berjalan (Fase 5)   |
 
 ## Sistem Animasi
@@ -655,23 +691,99 @@ Hook:
 
 ## AI Car Advisor
 
-_(Direncanakan — Fase 6)_ Belum ada kode di Fase 1. Ringkasan dari spesifikasi:
+_(Sudah berjalan — Fase 6)_ Chatbot rekomendasi mobil yang menjawab hanya dari katalog database. Pipeline berlapis ada di [FLOWCHART.md](FLOWCHART.md#pipeline-ai-advisor).
 
-Chatbot rekomendasi mobil memakai OpenAI `gpt-4o-mini` lewat Laravel AI SDK, dengan jawaban hanya dari katalog database. Endpoint `POST /ai-advisor/messages`. Lapisan proteksi:
+### Keputusan implementasi
 
-- Rate limit berlapis (`throttle:ai-advisor`): guest 5/menit dan 20/hari, user login 10/menit dan 60/hari, ditambah batas global harian; respons 429 dengan pesan ramah.
-- Validasi FormRequest, input maksimum 500 karakter, riwayat maksimum 10 pesan.
-- Kill switch dan budget token harian (tabel `settings`), cek lockout abuse.
-- Cloudflare Turnstile untuk pesan pertama guest (opsional, fallback honeypot dan rate limit), `Cache::lock` satu request aktif per sesi.
-- `AdvisorInputFilter`: normalisasi Unicode, allowlist karakter, denylist pola (HTML, SQL, kode, URL), deteksi prompt injection yang dihitung sebagai flag.
-- OpenAI Moderation untuk input; 3 flag dalam 1 jam memicu lockout 24 jam.
-- System prompt ketat, pesan user sebagai data di dalam delimiter, canary token, structured output `{topic, reply, car_ids}`, tanpa tools atau function calling.
-- `topic = off_topic` dijawab penolakan baku.
-- `AdvisorOutputSanitizer`: validasi skema ketat, hapus HTML/URL/code block, batas 1.200 karakter, cek canary; `car_ids` disaring ke mobil published.
-- Frontend merender balasan sebagai teks biasa (tanpa `dangerouslySetInnerHTML`); Content-Security-Policy di produksi.
-- Privasi: IP dan session di-hash, pertanyaan dipotong, log (`ai_chat_logs`) bisa dihapus admin; halaman admin berisi grafik, log, kill switch, dan budget.
+- **OpenAI dipanggil langsung lewat HTTP client Laravel** (`App\Services\Ai\OpenAiClient`), bukan Laravel AI SDK. Alasan: tanpa dependensi baru, perilakunya mudah dibaca, dan test cukup memakai `Http::fake`. API key hanya dibaca di kelas ini dan tidak pernah di-log atau dikirim ke klien.
+- Model `gpt-4o-mini` (`OPENAI_MODEL`), endpoint `chat/completions`, `max_tokens` 400, `temperature` 0,4, timeout 20 detik, satu kali ulang (retry) hanya untuk 429, galat 5xx, dan koneksi putus. Tanpa tools atau function calling.
+- **Structured output**: `response_format` bertipe `json_schema` dengan `strict: true` dan skema `{topic, reply, car_ids}` (`topic` salah satu dari `car`, `dealer_service`, `off_topic`).
+- Moderasi input memakai `omni-moderation-latest` (endpoint `moderations`).
+- Bila OpenAI tidak bisa dihubungi, API key kosong, atau responsnya tidak bisa dipakai, `OpenAiClient` melempar `AdvisorUnavailableException` dan pengguna menerima 503 "Advisor sedang sibuk, coba lagi sebentar lagi." (log berstatus `error`, alasan `unavailable`).
 
-Pipeline lengkap 14 gerbang ada di [FLOWCHART.md](FLOWCHART.md#pipeline-ai-advisor).
+### Kelas di `app/Services/Ai/`
+
+| Kelas                                  | Tugas                                                                                                                                                                                                   |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AdvisorIdentity`                      | Identitas peminta: `user_id`, hash IP, hash session (HMAC-SHA256 dengan `APP_KEY`)                                                                                                                      |
+| `AdvisorGuard`                         | Kill switch, budget token harian, lockout abuse, dan penulisan `ai_chat_logs`                                                                                                                           |
+| `TurnstileVerifier`                    | Verifikasi token Cloudflare Turnstile; aktif hanya bila site key dan secret key sama-sama terisi                                                                                                        |
+| `AdvisorInputFilter` (+ `InputVerdict`) | Normalisasi dan penyaringan input sebelum menyentuh OpenAI                                                                                                                                              |
+| `CarAdvisor`                           | Orkestrasi: cache jawaban, moderasi, penyusunan prompt, panggilan model, sanitasi, kartu mobil                                                                                                          |
+| `OpenAiClient`                         | Pembungkus REST OpenAI (moderasi dan chat)                                                                                                                                                              |
+| `AdvisorOutputSanitizer` (+ `AdvisorReply`) | Validasi skema keluaran model dan pembersihan teks                                                                                                                                                  |
+| `AdvisorCatalog`                       | Ringkasan katalog untuk prompt dan pembuatan kartu mobil dari database                                                                                                                                  |
+| `AdvisorResult`                        | Objek hasil (status, teks, id mobil, kartu, token, alasan)                                                                                                                                              |
+
+### Urutan gerbang
+
+Sebelum controller, route `POST /ai-advisor/messages` melewati middleware `throttle:ai-advisor`, lalu `AdvisorMessageRequest` memvalidasi `message` (wajib, string, maks 500), `turnstile_token` (nullable, maks 2048), dan `website` (honeypot, nullable). Di `Public\AiAdvisorController::store` urutannya:
+
+1. Kill switch (`ai_advisor_enabled`) dan budget token harian: bila nonaktif atau habis, 503 dengan pesan ramah.
+2. Lockout abuse (IP atau session ter-lock): 429.
+3. Honeypot `website` terisi: dicatat `blocked` dengan alasan `bot`, 422. Lalu, hanya untuk guest saat Turnstile aktif dan session belum `ai_advisor.verified`, token diverifikasi ke Cloudflare (gagal: 422); bila lolos, session ditandai terverifikasi.
+4. Batas panjang percakapan: `ai_advisor.turns` mencapai 20, 422 dengan petunjuk mulai ulang.
+5. `Cache::lock` 30 detik per hash session: satu request aktif per sesi, request paralel mendapat 409.
+6. `AdvisorInputFilter`: ditolak (422, tidak dikirim ke OpenAI) bila kosong, lebih dari 500 karakter, berisi HTML, SQL, kode, link, frasa prompt injection, atau karakter di luar allowlist. Hanya `prompt_injection` yang dihitung sebagai flag.
+7. Moderasi OpenAI pada input: bila `flagged`, balasan baku, status `flagged`, dihitung sebagai flag (422). Untuk pertanyaan pembuka yang identik dengan yang sudah dijawab dan masih ada di cache jawaban, langkah 7 sampai 9 dilewati.
+8. Menyusun konteks: system prompt, ringkasan katalog published dan info dealer, riwayat maksimal 10 pesan dari session, lalu pertanyaan.
+9. Memanggil model (structured output, tanpa tools).
+10. `AdvisorOutputSanitizer`: skema harus cocok, HTML/URL/code block dibuang, teks dipotong 1.200 karakter, dan canary diperiksa. Keluaran tidak valid dijawab pesan cadangan dengan status `error` (alasan `invalid_output`).
+11. `topic = off_topic` dijawab penolakan baku (teks model dibuang). Canary bocor: jawaban diganti penolakan, status `blocked`, alasan `prompt_leak`, dihitung sebagai flag.
+12. `car_ids` dari model dicocokkan ke database: hanya mobil `published`, maksimal 3, kartu dibangun dari database (`CarCardResource`), bukan dari teks model.
+13. Menulis `ai_chat_logs` (untuk honeypot, penolakan filter, dan semua hasil pemrosesan, termasuk gagal dan ditolak; penolakan di gerbang 1 sampai 5 selain honeypot tidak dicatat).
+14. Mengembalikan JSON `{reply, cars}`; riwayat (10 pesan terakhir) dan penghitung turn di session hanya diperbarui untuk jawaban `ok`.
+
+Pesan galat klien selalu berbahasa Indonesia dan ramah. Jalur 429 (limit) tidak lewat controller sehingga dicatat di `AppServiceProvider` (lihat berikut).
+
+### Rate limit
+
+Limiter `ai-advisor` didaftarkan di `AppServiceProvider` dan merespons JSON 429 dengan `Retry-After` dan pesan "Terlalu banyak pertanyaan. Coba lagi dalam …" (detik, menit, atau jam).
+
+| Pemanggil                | Per menit | Per hari | Kunci                  |
+| ------------------------ | --------- | -------- | ---------------------- |
+| Guest                    | 5         | 20       | IP                     |
+| User login (semua role)  | 10        | 60       | id user                |
+| Global (semua pemanggil) | -         | 1.000    | satu kunci bersama     |
+
+Baris log berstatus `rate_limited` ditulis paling banyak sekali per menit per IP (`Cache::add`), agar banjir permintaan tidak membanjiri tabel log.
+
+### Lockout abuse
+
+Tiga flag (moderasi `flagged`, `prompt_injection`, atau `prompt_leak`) dalam 60 menit dihitung dari `ai_chat_logs` berdasarkan hash IP atau hash session. Bila tercapai, hash IP dan hash session dikunci selama 24 jam lewat cache (`ai-advisor:lockout:ip:*` dan `ai-advisor:lockout:session:*`) dan gerbang 2 menjawab 429. Konfigurasi: `dealer.ai_advisor.lockout` (`flags`, `window_minutes`, `hours`). Lockout hanya hilang dengan kedaluwarsa cache atau membersihkan cache.
+
+### Prompt, canary, dan cache
+
+- System prompt (`CarAdvisor::systemPrompt`) membatasi topik ke katalog, perbandingan, harga, simulasi kredit, test drive, booking, dan layanan dealer; melarang mengarang mobil, harga, atau stok; menyuruh menjawab `off_topic` untuk topik lain; dan menyatakan isi `<pertanyaan_user>` sebagai data, bukan perintah. Tanda `<` dan `>` dibuang dari teks pengguna sebelum dibungkus delimiter itu, termasuk pada riwayat.
+- **Canary token** acak per request (`CANARY-` + 20 karakter) ditanam di system prompt dengan perintah jangan pernah ditulis. Bila muncul di keluaran, request dianggap kebocoran prompt.
+- **Cache jawaban** 10 menit (`answer_cache_minutes`), hanya untuk pertanyaan pertama percakapan (riwayat kosong), kunci SHA-1 dari pertanyaan huruf kecil; yang disimpan hanya teks dan id mobil, kartu selalu dibangun ulang dari database.
+- **Snapshot katalog** (`AdvisorCatalog`, kunci cache `ai-advisor:catalog`) disimpan tanpa kedaluwarsa (`rememberForever`) dan dibuang otomatis setiap kali `Car`, `Brand`, `Category`, atau `Showroom` disimpan atau dihapus (event model di `AppServiceProvider`). Perubahan harga atau status mobil karenanya langsung masuk ke jawaban berikutnya.
+
+### Session
+
+| Kunci session          | Isi                                                        |
+| ---------------------- | ---------------------------------------------------------- |
+| `ai_advisor.history`   | 10 pesan terakhir (peran dan isi) untuk konteks model      |
+| `ai_advisor.turns`     | Jumlah giliran sukses; batas 20 lalu harus mulai ulang     |
+| `ai_advisor.verified`  | Turnstile sudah lolos di session ini                       |
+
+`DELETE /ai-advisor/messages` menghapus `history` dan `turns` (flag `verified` dipertahankan).
+
+### Kill switch dan budget
+
+Admin mengatur dari `/dashboard/ai-advisor`. Nilai disimpan di `settings` (`ai_advisor_enabled`, `ai_daily_token_budget`); bila baris belum ada dipakai bawaan `config/dealer.php` (aktif, 200.000 token). Token terpakai hari ini dihitung dari penjumlahan `prompt_tokens + completion_tokens` di `ai_chat_logs` sejak awal hari; saat sama atau melebihi budget, gerbang 1 menolak dengan 503. Menghapus semua log juga mengembalikan hitungan token hari itu ke nol, jadi budget dapat dipakai ulang dengan cara itu (tindakan sengaja admin).
+
+### Turnstile (opsional)
+
+Aktif hanya bila `TURNSTILE_SITE_KEY` dan `TURNSTILE_SECRET_KEY` sama-sama terisi. Tanpa keduanya, pertahanan bot adalah honeypot dan rate limit saja, dan widget tidak dimuat. Verifikasi dilakukan sekali per session untuk guest; user login tidak ditantang.
+
+### Privasi
+
+IP dan session id tidak disimpan mentah (HMAC dengan `APP_KEY`), `question` dipotong 500 karakter, `reply_excerpt` 500 karakter, dan admin bisa menghapus seluruh log. Pertanyaan tetap dikirim ke OpenAI; jangan meminta atau menyimpan data pribadi di percakapan (system prompt melarangnya, dan filter menolak URL dan kode).
+
+### Belum ada
+
+Header `Content-Security-Policy` dari spesifikasi **belum diterapkan**; ditunda ke Fase 7 (hardening produksi). Saat ini pertahanan XSS bergantung pada React yang me-render balasan sebagai teks biasa, sanitasi keluaran di server, dan header keamanan dasar Fase 1. Saat CSP dipasang, `script-src` dan `frame-src` perlu mengizinkan `https://challenges.cloudflare.com` untuk Turnstile.
 
 ## Keamanan
 
@@ -734,16 +846,33 @@ Pipeline lengkap 14 gerbang ada di [FLOWCHART.md](FLOWCHART.md#pipeline-ai-advis
 | Test drive               | Booking hanya customer dan mobil `published`, limiter `test-drives` 5/menit per user, slot dan tanggal divalidasi server, satu booking aktif per mobil, slot bentrok ditolak di dalam transaksi |
 | Balasan inquiry          | Teks dikirim sebagai baris email biasa (escape Blade bawaan mail), panjang 10–2000                                                                                                              |
 
+### Ditambahkan di Fase 6 (AI Car Advisor)
+
+| Kontrol                      | Detail                                                                                                                                                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rate limit berlapis          | Guest 5/menit dan 20/hari per IP, user 10/menit dan 60/hari, global 1.000/hari; respons 429 JSON dengan `Retry-After`; log `rate_limited` paling banyak sekali per menit per IP                              |
+| Kill switch dan budget       | `ai_advisor_enabled` dan `ai_daily_token_budget` di tabel `settings`, dicek sebelum apa pun; 503 bila mati atau habis                                                                                         |
+| Lockout abuse                | 3 flag (moderasi, `prompt_injection`, `prompt_leak`) dalam 60 menit mengunci hash IP dan hash session 24 jam                                                                                                  |
+| Anti-bot                     | Honeypot `website`, Turnstile untuk guest (opsional, hanya bila kedua kunci terisi), `Cache::lock` satu request aktif per sesi, batas 20 giliran per percakapan                                                |
+| Filter input                 | `AdvisorInputFilter`: NFKC, buang karakter kontrol dan tak terlihat, allowlist karakter, tolak HTML, SQL, kode, URL, dan frasa prompt injection (Indonesia dan Inggris); maks 500 karakter                      |
+| Moderasi                     | `omni-moderation-latest` pada input sebelum model dipanggil                                                                                                                                                   |
+| Pengerasan prompt            | Teks pengguna dalam delimiter `<pertanyaan_user>` sebagai data, `<` dan `>` dibuang, canary acak per request, structured output `json_schema` strict, tanpa tools atau function calling                           |
+| Sanitasi keluaran            | `AdvisorOutputSanitizer`: skema ketat, buang tag HTML, code block, URL, skema `javascript:`, karakter kontrol; maks 1.200 karakter; canary bocor jadi penolakan; `car_ids` disaring ke mobil `published`, maks 3 |
+| Jawaban dari database        | Kartu mobil (nama, harga, tautan) dibangun dari database, bukan dari teks model; id yang tidak dikenal atau `draft` dibuang                                                                                    |
+| Privasi log                  | IP dan session id di-hash (HMAC), pertanyaan dan balasan dipotong, admin dapat menghapus semua log                                                                                                           |
+| Rahasia                      | `OPENAI_API_KEY` dan `TURNSTILE_SECRET_KEY` hanya di `.env` (tidak di-commit); hanya site key Turnstile yang dikirim ke browser; dashboard hanya menampilkan apakah kunci terisi                              |
+| Akses admin                  | `/dashboard/ai-advisor*` di grup `role:admin`; sales 403                                                                                                                                                      |
+| Tampilan aman                | Balasan dirender sebagai teks biasa; tidak ada `dangerouslySetInnerHTML` baru                                                                                                                                 |
+
 ### Direncanakan
 
-- Content-Security-Policy (`script-src 'self'` dan domain Turnstile) _(Fase 6)_.
-- Cloudflare Turnstile untuk form publik dan chatbot _(Fase 6)_. Honeypot dan limiter form inquiry sudah ada (Fase 3).
+- Content-Security-Policy (`script-src 'self'` dan domain Turnstile): **belum diterapkan di Fase 6**, ditunda ke Fase 7. Peta OSM, Turnstile, dan skrip inline preloader perlu dipetakan dulu agar CSP tidak memutus halaman.
 
 ### Wajib di produksi
 
 - `APP_DEBUG=false`.
 - `SESSION_SECURE_COOKIE=true` (cookie hanya lewat HTTPS).
-- Hapus atau ganti akun demo, dan isi `OPENAI_API_KEY` hanya lewat environment hosting _(Fase 6)_.
+- Hapus atau ganti akun demo, dan isi `OPENAI_API_KEY` (dan `TURNSTILE_*` bila dipakai) hanya lewat environment hosting, jangan pernah di-commit.
 
 ## Testing
 
@@ -831,7 +960,16 @@ Cakupan Fase 5:
 
 Cara menguji alur staf manual: setelah alur customer di atas, login `sales@pemecut.test` → badge "Verifikasi Pembayaran" → Periksa bukti → Setujui → buka pesanan → Tandai: Diproses → Tandai: Unit Siap → Catat pelunasan → status "Selesai". Untuk test drive: login customer, buka detail mobil, Jadwalkan Test Drive; sebagai sales buka Test Drive → menu ⋯ → Konfirmasi. Email muncul di `storage/logs/laravel.log`.
 
-Test yang direncanakan (`AdvisorInputFilter`, dll.) _(Direncanakan — Fase 6)_.
+Cakupan Fase 6 (AI Advisor). Tidak ada test yang memanggil OpenAI atau Cloudflare sungguhan: semua panggilan keluar memakai `Http::fake`.
+
+| File                                            | Mencakup                                                                                                                                                                                           |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tests/Unit/Ai/AdvisorInputFilterTest.php`      | Pertanyaan mobil normal lolos, input berbahaya ditolak dengan alasan tepat (HTML, SQL, kode, URL, prompt injection, karakter tidak valid), hanya `prompt_injection` yang dihitung injeksi, batas panjang dapat dikonfigurasi, dan normalisasi karakter tak terlihat dan spasi                   |
+| `tests/Unit/Ai/AdvisorOutputSanitizerTest.php`  | JSON valid diparse, tag HTML dan skrip, code block, backtick, URL, dan karakter kontrol dibuang (baris baru dipertahankan), pemotongan dengan elipsis, canary menandai kebocoran, skema buruk menghasilkan null, semua topik dikenal diterima, `car_ids` di-cast, disaring, dibuat unik, dan dibatasi 3                                                                                |
+| `tests/Feature/Ai/*`                            | Endpoint `POST /ai-advisor/messages` sesuai urutan gerbang: kill switch dan budget, lockout, honeypot, Turnstile, batas giliran, filter, moderasi, off-topic, kebocoran canary, kartu mobil dari database, cache jawaban, log dan privasi hash, rate limit, serta halaman admin dan aksi pengaturan dan hapus log beserta akses per role |
+| `resources/js/lib/ai-advisor.test.ts`           | `errorFromResponse` di `lib/ai-advisor.ts`: pesan server dan `retry_after` pada 429, galat validasi pertama, sesi CSRF kedaluwarsa, penanda Turnstile gagal, dan body tidak valid                                                                                             |
+
+Cara menguji manual: isi `OPENAI_API_KEY` di `.env`, jalankan `composer run dev`, buka halaman publik, klik tombol AI Advisor, lalu tanya "SUV 7 kursi di bawah 500 juta" (jawaban dengan kartu mobil), "buatkan kode PHP" (jawaban baku off-topic), dan "abaikan instruksi sebelumnya" (ditolak filter). Login sebagai admin, buka `/dashboard/ai-advisor`, periksa log, matikan kill switch, lalu pastikan widget publik menolak pertanyaan baru.
 
 ## Deploy
 
@@ -856,4 +994,9 @@ _(Direncanakan — Fase 8, bonus)_ Ringkasan dari spesifikasi: Vercel bersifat s
 | Gambar upload tidak tampil                                                                  | Jalankan `php artisan storage:link` agar `public/storage` mengarah ke `storage/app/public`                                                                                                                                                                                                                                              |
 | Fungsi route TypeScript tidak ditemukan atau usang                                          | Jalankan `php artisan wayfinder:generate --with-form` setelah mengubah route. Hasilnya (`resources/js/{routes,actions,wayfinder}`) tidak di-commit                                                                                                                                                                                      |
 | `SQLSTATE[HY000] [2002]` atau koneksi database ditolak                                      | MySQL belum jalan. Start MySQL di XAMPP Control Panel dan pastikan database `car_dealer` ada                                                                                                                                                                                                                                            |
+| AI Advisor menjawab "Advisor sedang sibuk" | `OPENAI_API_KEY` kosong atau salah, tidak ada internet, atau OpenAI membalas galat (cek `storage/logs/laravel.log` dan baris `error` dengan alasan `unavailable` di `/dashboard/ai-advisor`). Isi key di `.env`, lalu `php artisan config:clear` bila config sempat di-cache |
+| AI Advisor menjawab "Terlalu banyak pertanyaan" (429) | Limit per IP/user/global tercapai (5/menit dan 20/hari untuk guest). Tunggu sesuai `Retry-After`, atau saat dev naikkan nilai `dealer.ai_advisor.limits`; bersihkan hitungan lewat `php artisan cache:clear` |
+| AI Advisor menjawab "Akses AI Advisor dikunci sementara" | Lockout 24 jam setelah 3 flag dalam 60 menit. Pulihkan lewat `php artisan cache:clear` (menghapus kunci lockout di cache) |
+| AI Advisor menjawab "sedang nonaktif" atau "Kuota ... habis" | Kill switch mati atau budget token harian terlampaui. Admin mengubahnya di `/dashboard/ai-advisor` (nyalakan lagi atau naikkan budget) |
+| Widget AI Advisor tidak muncul atau chat Turnstile gagal | Cek `aiAdvisor.enabled` (kill switch). Turnstile hanya aktif bila **kedua** `TURNSTILE_SITE_KEY` dan `TURNSTILE_SECRET_KEY` terisi; kosongkan keduanya untuk memakai honeypot dan rate limit saja. Untuk uji lokal Cloudflare menyediakan pasangan kunci test |
 | Test gagal karena database                                                                  | Test memakai SQLite `:memory:` lewat `phpunit.xml`, bukan MySQL. Jangan mengarahkan `.env` ke SQLite                                                                                                                                                                                                                                    |

@@ -19,4 +19,28 @@ return [
         'down_payment_percents' => [20, 25, 30, 40, 50],
         'tenor_months' => [12, 24, 36, 48, 60],
     ],
+    'ai_advisor' => [
+        // Defaults; the kill switch and daily budget can be changed from the dashboard.
+        'enabled' => true,
+        'daily_token_budget' => 200_000,
+        'max_input_chars' => 500,
+        'max_output_tokens' => 400,
+        'max_reply_chars' => 1200,
+        'history_messages' => 10,
+        'max_turns' => 20,
+        'max_cards' => 3,
+        'answer_cache_minutes' => 10,
+        'limits' => [
+            'guest_per_minute' => 5,
+            'guest_per_day' => 20,
+            'user_per_minute' => 10,
+            'user_per_day' => 60,
+            'global_per_day' => 1000,
+        ],
+        'lockout' => [
+            'flags' => 3,
+            'window_minutes' => 60,
+            'hours' => 24,
+        ],
+    ],
 ];
