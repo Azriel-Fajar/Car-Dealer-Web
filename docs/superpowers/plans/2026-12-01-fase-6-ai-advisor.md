@@ -12,7 +12,7 @@
 - **Lockout:** 3 flag (moderasi `flagged`, `prompt_injection`, `prompt_leak`) dalam 60 menit → kunci 24 jam untuk hash IP dan hash session (disimpan di cache). Konfigurasi `dealer.ai_advisor.lockout`.
 - **Canary** acak per request di system prompt; muncul di keluaran → penolakan, status `blocked`, `block_reason` `prompt_leak`, dihitung flag.
 - **Cache:** jawaban 10 menit hanya untuk pertanyaan pertama percakapan (riwayat kosong); snapshot katalog (`AdvisorCatalog`) `rememberForever` dan dibuang saat `Car`, `Brand`, `Category`, `Showroom` disimpan atau dihapus.
-- **Session:** `ai_advisor.history` (10 pesan terakhir), `ai_advisor.turns` (maks 20), `ai_advisor.verified` (Turnstile lolos). `DELETE /ai-advisor/messages` mengosongkan history dan turns.
+- **Session:** `ai_advisor.history` (6 pesan terakhir), `ai_advisor.turns` (maks 20), `ai_advisor.verified` (Turnstile lolos). `DELETE /ai-advisor/messages` mengosongkan history dan turns.
 - **Settings:** tabel `settings` (key-value, model `Setting`) dengan kunci `ai_advisor_enabled` dan `ai_daily_token_budget` (bawaan config 200.000). Token hari ini = jumlah `prompt_tokens + completion_tokens` di `ai_chat_logs` sejak awal hari. Admin: `/dashboard/ai-advisor` (`role:admin`), budget 1.000–10.000.000.
 - **Privasi:** IP dan session id di-HMAC dengan `APP_KEY`; `question` dan `reply_excerpt` dipotong 500; admin bisa menghapus semua log.
 - **Turnstile opsional:** aktif hanya bila `TURNSTILE_SITE_KEY` dan `TURNSTILE_SECRET_KEY` sama-sama terisi (site key dibagikan ke browser lewat shared prop `aiAdvisor`); kosong → honeypot + rate limit.

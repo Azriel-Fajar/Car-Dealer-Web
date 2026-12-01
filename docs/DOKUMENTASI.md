@@ -347,7 +347,7 @@ Dibuat oleh migrasi `2026_12_02_000001_create_ai_chat_logs_table` dan `2026_12_0
 
 Enum `App\Enums\AiChatStatus` (memakai `HasOptions`, plus `tone()` untuk warna pill): `ok` (Berhasil), `flagged` (Ditandai, kena Moderation), `blocked` (Diblokir, ditolak filter, honeypot, atau kebocoran prompt), `rate_limited` (Kena Limit), `error` (Error, OpenAI tidak tersedia atau keluaran tidak valid). Kolom `block_reason` berisi alasan singkat: `html`, `sql`, `code`, `url`, `prompt_injection`, `invalid_chars`, `empty`, `too_long`, `bot`, `moderation`, `prompt_leak`, `off_topic`, `invalid_output`, `unavailable`, atau `cache`.
 
-Nilai bawaan ada di `config('dealer.ai_advisor')` (`enabled` true, `daily_token_budget` 200.000, `max_input_chars` 500, `max_output_tokens` 400, `max_reply_chars` 1.200, `history_messages` 10, `max_turns` 20, `max_cards` 3, `answer_cache_minutes` 10, `limits.*`, `lockout.*`). Kill switch dan budget harian yang disimpan di tabel `settings` (diubah admin) mengalahkan nilai bawaan config.
+Nilai bawaan ada di `config('dealer.ai_advisor')` (`enabled` true, `daily_token_budget` 200.000, `max_input_chars` 500, `max_output_tokens` 400, `max_reply_chars` 1.200, `history_messages` 6, `max_turns` 20, `max_cards` 3, `answer_cache_minutes` 10, `limits.*`, `lockout.*`). Kill switch dan budget harian yang disimpan di tabel `settings` (diubah admin) mengalahkan nilai bawaan config.
 
 ## Workflow Bisnis & State Machine
 
@@ -726,13 +726,13 @@ Sebelum controller, route `POST /ai-advisor/messages` melewati middleware `throt
 5. `Cache::lock` 30 detik per hash session: satu request aktif per sesi, request paralel mendapat 409.
 6. `AdvisorInputFilter`: ditolak (422, tidak dikirim ke OpenAI) bila kosong, lebih dari 500 karakter, berisi HTML, SQL, kode, link, frasa prompt injection, atau karakter di luar allowlist. Hanya `prompt_injection` yang dihitung sebagai flag.
 7. Moderasi OpenAI pada input: bila `flagged`, balasan baku, status `flagged`, dihitung sebagai flag (422). Untuk pertanyaan pembuka yang identik dengan yang sudah dijawab dan masih ada di cache jawaban, langkah 7 sampai 9 dilewati.
-8. Menyusun konteks: system prompt, ringkasan katalog published dan info dealer, riwayat maksimal 10 pesan dari session, lalu pertanyaan.
+8. Menyusun konteks: system prompt, ringkasan katalog published dan info dealer, riwayat maksimal 6 pesan dari session (balasan asisten dipotong 300 karakter), lalu pertanyaan. Sapaan atau ucapan terima kasih murni ("halo", "makasih") dijawab teks baku tanpa memanggil OpenAI (alasan `greeting`, 0 token).
 9. Memanggil model (structured output, tanpa tools).
 10. `AdvisorOutputSanitizer`: skema harus cocok, HTML/URL/code block dibuang, teks dipotong 1.200 karakter, dan canary diperiksa. Keluaran tidak valid dijawab pesan cadangan dengan status `error` (alasan `invalid_output`).
 11. `topic = off_topic` dijawab penolakan baku (teks model dibuang). Canary bocor: jawaban diganti penolakan, status `blocked`, alasan `prompt_leak`, dihitung sebagai flag.
 12. `car_ids` dari model dicocokkan ke database: hanya mobil `published`, maksimal 3, kartu dibangun dari database (`CarCardResource`), bukan dari teks model.
 13. Menulis `ai_chat_logs` (untuk honeypot, penolakan filter, dan semua hasil pemrosesan, termasuk gagal dan ditolak; penolakan di gerbang 1 sampai 5 selain honeypot tidak dicatat).
-14. Mengembalikan JSON `{reply, cars}`; riwayat (10 pesan terakhir) dan penghitung turn di session hanya diperbarui untuk jawaban `ok`.
+14. Mengembalikan JSON `{reply, cars}`; riwayat (6 pesan terakhir) dan penghitung turn di session hanya diperbarui untuk jawaban `ok`.
 
 Pesan galat klien selalu berbahasa Indonesia dan ramah. Jalur 429 (limit) tidak lewat controller sehingga dicatat di `AppServiceProvider` (lihat berikut).
 
@@ -763,7 +763,7 @@ Tiga flag (moderasi `flagged`, `prompt_injection`, atau `prompt_leak`) dalam 60 
 
 | Kunci session          | Isi                                                        |
 | ---------------------- | ---------------------------------------------------------- |
-| `ai_advisor.history`   | 10 pesan terakhir (peran dan isi) untuk konteks model      |
+| `ai_advisor.history`   | 6 pesan terakhir (peran dan isi) untuk konteks model       |
 | `ai_advisor.turns`     | Jumlah giliran sukses; batas 20 lalu harus mulai ulang     |
 | `ai_advisor.verified`  | Turnstile sudah lolos di session ini                       |
 

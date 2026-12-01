@@ -278,7 +278,7 @@ flowchart TD
     cache -->|ya| cards
     cache -->|tidak| g7{"7. OpenAI Moderation omni-moderation-latest"}
     g7 -->|flagged| flagged["422, log flagged, dihitung flag"]
-    g7 -->|aman| g8["8. Susun prompt: aturan, katalog published, riwayat 10 pesan, canary acak, pertanyaan dalam delimiter"]
+    g7 -->|aman| g8["8. Susun prompt: aturan, katalog published, riwayat 6 pesan, canary acak, pertanyaan dalam delimiter"]
     g8 --> g9{"9. gpt-4o-mini json_schema strict tanpa tools"}
     g9 -->|OpenAI gagal atau key kosong| unavail["503 advisor sedang sibuk, log error"]
     g9 -->|respons| g10{"10. AdvisorOutputSanitizer"}

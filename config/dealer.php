@@ -26,7 +26,7 @@ return [
         'max_input_chars' => 500,
         'max_output_tokens' => 400,
         'max_reply_chars' => 1200,
-        'history_messages' => 10,
+        'history_messages' => 6,
         'max_turns' => 20,
         'max_cards' => 3,
         'answer_cache_minutes' => 10,

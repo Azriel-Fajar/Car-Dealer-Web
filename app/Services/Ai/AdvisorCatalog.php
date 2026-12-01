@@ -2,10 +2,10 @@
 
 namespace App\Services\Ai;
 
+use App\Enums\CarCondition;
 use App\Http\Resources\CarCardResource;
 use App\Models\Car;
 use App\Models\Showroom;
-use App\Support\Rupiah;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
@@ -29,37 +29,27 @@ class AdvisorCatalog
                 ->with(['brand', 'category'])
                 ->orderBy('base_price')
                 ->get()
-                ->map(fn (Car $car) => implode(' | ', array_filter([
-                    "id={$car->id}",
-                    "{$car->brand->name} {$car->name} {$car->year}",
+                ->map(fn (Car $car) => implode('|', [
+                    $car->id,
+                    "{$car->brand->name} {$car->name} {$car->year}".($car->condition === CarCondition::Used ? ' (bekas)' : ''),
                     $car->category->name,
-                    Rupiah::format($car->base_price),
+                    round($car->base_price / 1_000_000).'jt',
                     $car->fuel_type->label(),
                     $car->transmission->label(),
-                    "{$car->seats} kursi",
-                    "{$car->power_hp} hp",
-                    $car->range_km ? "jarak tempuh {$car->range_km} km" : null,
-                    $car->condition->label(),
-                    $car->stock > 0 ? "stok {$car->stock}" : 'stok habis',
-                ])))
+                    $car->seats,
+                    $car->power_hp,
+                    $car->range_km ?? '-',
+                    $car->stock,
+                ]))
                 ->implode("\n");
 
-            $showrooms = Showroom::query()->orderBy('id')->get()
-                ->map(fn (Showroom $showroom) => "{$showroom->name} ({$showroom->city})")
-                ->implode(', ');
-
+            $showrooms = Showroom::query()->orderBy('id')->pluck('city')->implode(', ');
             $credit = config('dealer.credit');
 
             return implode("\n", [
-                'KATALOG (hanya mobil ini yang boleh direkomendasikan):',
-                $cars === '' ? '(katalog kosong)' : $cars,
-                '',
-                'INFO DEALER:',
-                '- Booking fee: '.Rupiah::format((int) config('dealer.booking_fee')).', dibayar via transfer bank lalu upload bukti di akun.',
-                '- Kredit: bunga flat '.($credit['flat_interest_rate'] * 100).'% per tahun, DP '.min($credit['down_payment_percents']).'-'.max($credit['down_payment_percents']).'%, tenor '.min($credit['tenor_months']).'-'.max($credit['tenor_months']).' bulan. Simulasi ada di halaman detail mobil.',
-                '- Test drive: login lalu pilih showroom dan jadwal di halaman detail mobil.',
-                '- Showroom: '.($showrooms === '' ? '-' : $showrooms).'.',
-                '- Konfigurasi warna, velg, interior dan paket ada di tombol Configure di halaman detail.',
+                'KATALOG (id|mobil|tipe|harga|BBM|transmisi|kursi|hp|jarak EV km|stok):',
+                $cars === '' ? '(kosong)' : $cars,
+                'DEALER: booking fee '.round((int) config('dealer.booking_fee') / 1_000_000).'jt (transfer + upload bukti di akun). Kredit bunga flat '.($credit['flat_interest_rate'] * 100).'%/thn, DP '.min($credit['down_payment_percents']).'-'.max($credit['down_payment_percents']).'%, tenor '.min($credit['tenor_months']).'-'.max($credit['tenor_months']).' bln; simulasi, test drive (login) & Configure ada di halaman detail mobil. Showroom: '.($showrooms === '' ? '-' : $showrooms).'.',
             ]);
         });
     }
