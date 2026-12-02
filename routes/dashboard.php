@@ -13,6 +13,7 @@ use App\Http\Controllers\Dashboard\InquiryController;
 use App\Http\Controllers\Dashboard\OrderController;
 use App\Http\Controllers\Dashboard\PaymentVerificationController;
 use App\Http\Controllers\Dashboard\ReportController;
+use App\Http\Controllers\Dashboard\ReportExportController;
 use App\Http\Controllers\Dashboard\ShowroomController;
 use App\Http\Controllers\Dashboard\TestDriveController;
 use App\Http\Controllers\Dashboard\UserController;
@@ -70,6 +71,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('dashboard')->name('dashboard.
     Route::resource('users', UserController::class)->except(['create', 'show', 'edit']);
 
     Route::get('reports', ReportController::class)->name('reports.index');
+    Route::get('reports/export', ReportExportController::class)->name('reports.export');
 
     Route::get('ai-advisor', [AiAdvisorController::class, 'index'])->name('ai-advisor.index');
     Route::put('ai-advisor/settings', [AiAdvisorController::class, 'updateSettings'])->name('ai-advisor.settings');

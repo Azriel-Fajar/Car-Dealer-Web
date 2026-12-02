@@ -3,6 +3,15 @@ import { ArrowRight, CalendarClock, MapPin } from 'lucide-react';
 import { useState } from 'react';
 import OrderStatusPill from '@/components/account/order-status-pill';
 import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { Spinner } from '@/components/ui/spinner';
 import { formatDateTime } from '@/lib/format';
 import { cancel } from '@/routes/account/test-drives';
 import cars from '@/routes/cars';
@@ -15,20 +24,24 @@ export default function AccountTestDrives({
 }: {
     test_drives: AccountTestDrive[];
 }) {
-    const [busy, setBusy] = useState<number | null>(null);
+    const [cancelling, setCancelling] = useState<AccountTestDrive | null>(null);
+    const [busy, setBusy] = useState(false);
 
-    const cancelDrive = (drive: AccountTestDrive) => {
-        if (!window.confirm(`Batalkan test drive ${drive.car.name}?`)) {
+    const confirmCancel = () => {
+        if (!cancelling) {
             return;
         }
 
         router.post(
-            cancel.url(drive.id),
+            cancel.url(cancelling.id),
             {},
             {
                 preserveScroll: true,
-                onStart: () => setBusy(drive.id),
-                onFinish: () => setBusy(null),
+                onStart: () => setBusy(true),
+                onFinish: () => {
+                    setBusy(false);
+                    setCancelling(null);
+                },
             },
         );
     };
@@ -98,8 +111,8 @@ export default function AccountTestDrives({
                                 <div className="mt-auto border-t border-border pt-4">
                                     <button
                                         type="button"
-                                        disabled={busy === drive.id}
-                                        onClick={() => cancelDrive(drive)}
+                                        disabled={busy}
+                                        onClick={() => setCancelling(drive)}
                                         className="label-spec text-muted-foreground transition-colors hover:text-ember disabled:opacity-50"
                                     >
                                         Batalkan jadwal
@@ -110,6 +123,49 @@ export default function AccountTestDrives({
                     ))}
                 </ul>
             )}
+
+            <Dialog
+                open={cancelling !== null}
+                onOpenChange={(open) => {
+                    if (!open && !busy) {
+                        setCancelling(null);
+                    }
+                }}
+            >
+                <DialogContent className="rounded-2xl sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>
+                            Batalkan test drive {cancelling?.car.name ?? ''}?
+                        </DialogTitle>
+                        <DialogDescription>
+                            Jadwal test drive pada{' '}
+                            {cancelling
+                                ? formatDateTime(cancelling.scheduled_at)
+                                : ''}{' '}
+                            akan dibatalkan.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter className="gap-2">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setCancelling(null)}
+                            disabled={busy}
+                        >
+                            Kembali
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="destructive"
+                            onClick={confirmCancel}
+                            disabled={busy}
+                        >
+                            {busy && <Spinner />}
+                            Ya, batalkan
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </>
     );
 }

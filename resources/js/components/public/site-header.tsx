@@ -27,7 +27,7 @@ export default function SiteHeader() {
     return (
         <header
             className={cn(
-                'fixed inset-x-0 top-0 z-40 border-b transition-[background-color,border-color] duration-300',
+                'fixed inset-x-0 top-0 z-40 border-b transition-[background-color,border-color] duration-300 print:hidden',
                 scrolled
                     ? 'border-border bg-background/80 backdrop-blur'
                     : 'border-transparent bg-transparent',

@@ -84,6 +84,28 @@ class SalesStats
             ->all());
     }
 
+    /**
+     * @return list<int>
+     */
+    public function availableYears(): array
+    {
+        $currentYear = (int) now()->year;
+        $firstOrder = Order::query()->min('created_at');
+        $firstYear = $firstOrder === null ? $currentYear : min($currentYear, (int) CarbonImmutable::parse($firstOrder)->year);
+
+        return range($currentYear, $firstYear);
+    }
+
+    /**
+     * @param  list<int>|null  $years
+     */
+    public function resolveYear(int $requested, ?array $years = null): int
+    {
+        $years ??= $this->availableYears();
+
+        return in_array($requested, $years, true) ? $requested : (int) now()->year;
+    }
+
     public static function monthLabel(CarbonInterface $month): string
     {
         $names = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];

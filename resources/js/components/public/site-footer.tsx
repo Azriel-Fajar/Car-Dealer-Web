@@ -17,7 +17,7 @@ export default function SiteFooter() {
     const year = new Date().getFullYear();
 
     return (
-        <footer className="relative overflow-hidden border-t border-border">
+        <footer className="relative overflow-hidden border-t border-border print:hidden">
             <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-ember/60 to-transparent"

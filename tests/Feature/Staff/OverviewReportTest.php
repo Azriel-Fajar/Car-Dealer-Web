@@ -87,6 +87,24 @@ class OverviewReportTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->where('year', now()->year));
     }
 
+    public function test_reports_export_downloads_csv_for_selected_year(): void
+    {
+        $order = Order::factory()->create(['status' => OrderStatus::Completed]);
+        $year = now()->year;
+
+        $response = $this->actingAs(User::factory()->admin()->create())
+            ->get(route('dashboard.reports.export', ['year' => $year]));
+
+        $response->assertOk();
+        $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
+        $response->assertDownload("laporan-penjualan-{$year}.csv");
+
+        $csv = $response->streamedContent();
+        $this->assertStringContainsString('Bulan,Pesanan,"Unit Terjual","Nilai Penjualan (Rp)","Uang Masuk (Rp)"', $csv);
+        $this->assertStringContainsString($order->car_name, $csv);
+        $this->assertStringContainsString((string) $order->subtotal, $csv);
+    }
+
     /**
      * @return array<string, array{string, string, int, int, int}>
      */
@@ -101,6 +119,7 @@ class OverviewReportTest extends TestCase
             'inquiries' => ['dashboard.inquiries.index', 'get', 403, 200, 200],
             'customers' => ['dashboard.customers.index', 'get', 403, 200, 200],
             'reports' => ['dashboard.reports.index', 'get', 403, 403, 200],
+            'reports export' => ['dashboard.reports.export', 'get', 403, 403, 200],
         ];
     }
 

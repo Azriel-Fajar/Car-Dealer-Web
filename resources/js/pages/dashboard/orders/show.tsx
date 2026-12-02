@@ -4,6 +4,7 @@ import {
     Ban,
     ExternalLink,
     HandCoins,
+    Printer,
     ShieldCheck,
     UserCheck,
 } from 'lucide-react';
@@ -146,7 +147,7 @@ export default function OrderShow({
         <>
             <Head title={`Pesanan ${order.code}`} />
             <div className="flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-6">
-                <div>
+                <div className="print:hidden">
                     <Link
                         href={OrderController.index.url()}
                         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
@@ -175,7 +176,16 @@ export default function OrderShow({
                         </p>
                     </div>
 
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-2 print:hidden">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="rounded-xl"
+                            onClick={() => window.print()}
+                        >
+                            <Printer />
+                            Cetak ringkasan
+                        </Button>
                         {actions.can_assign && (
                             <Button
                                 variant="outline"

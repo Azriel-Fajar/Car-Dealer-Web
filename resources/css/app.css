@@ -236,4 +236,22 @@
             scroll-behavior: auto !important;
         }
     }
+
+    @media print {
+        html,
+        body,
+        .surface-public,
+        .dark {
+            --background: #ffffff;
+            --foreground: #111111;
+            --card: #ffffff;
+            --card-foreground: #111111;
+            --muted: #f4f4f5;
+            --muted-foreground: #52525b;
+            --border: #d4d4d8;
+            background: #ffffff !important;
+            color: #111111 !important;
+            color-scheme: light !important;
+        }
+    }
 }

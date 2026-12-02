@@ -17,13 +17,8 @@ class ReportController extends Controller
 {
     public function __invoke(Request $request, SalesStats $stats): Response
     {
-        $currentYear = (int) now()->year;
-        $firstOrder = Order::query()->min('created_at');
-        $firstYear = $firstOrder === null ? $currentYear : min($currentYear, (int) CarbonImmutable::parse($firstOrder)->year);
-        $years = range($currentYear, $firstYear);
-
-        $year = (int) $request->integer('year', $currentYear);
-        $year = in_array($year, $years, true) ? $year : $currentYear;
+        $years = $stats->availableYears();
+        $year = $stats->resolveYear($request->integer('year', (int) now()->year), $years);
 
         $from = CarbonImmutable::create($year, 1, 1)->startOfDay();
         $to = $from->addYear();
