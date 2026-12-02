@@ -65,7 +65,7 @@ export default function AccountLayout({
             <div className="mx-auto w-full max-w-screen-2xl flex-1 px-5 pt-16 md:px-10 md:pt-20">
                 <nav
                     aria-label="Akun"
-                    className="mt-6 border-b border-border md:mt-10"
+                    className="mt-6 border-b border-border md:mt-10 print:hidden"
                 >
                     <ul className="flex items-center gap-6 overflow-x-auto overflow-y-hidden [scrollbar-width:none] md:gap-8 md:overflow-visible [&::-webkit-scrollbar]:hidden">
                         {items.map((item) => (

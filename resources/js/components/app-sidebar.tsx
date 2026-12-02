@@ -150,7 +150,7 @@ export function AppSidebar() {
     const masterDataItems = navItemsFor(role, masterDataNavItems);
 
     return (
-        <Sidebar collapsible="icon" variant="inset">
+        <Sidebar collapsible="icon" variant="inset" className="print:hidden">
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>

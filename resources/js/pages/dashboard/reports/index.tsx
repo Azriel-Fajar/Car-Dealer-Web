@@ -1,9 +1,12 @@
 import { Head, router } from '@inertiajs/react';
+import { Download } from 'lucide-react';
 import ReportController from '@/actions/App/Http/Controllers/Dashboard/ReportController';
+import ReportExportController from '@/actions/App/Http/Controllers/Dashboard/ReportExportController';
 import { BarChart } from '@/components/dashboard/bar-chart';
 import { DataTableShell } from '@/components/dashboard/data-table-shell';
 import { PageHeader } from '@/components/dashboard/page-header';
 import { StatusPill } from '@/components/dashboard/status-pill';
+import { Button } from '@/components/ui/button';
 import {
     Select,
     SelectContent,
@@ -85,6 +88,20 @@ export default function ReportsIndex({
             <Head title={`Laporan ${year}`} />
             <div className="flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-6">
                 <PageHeader title={`Laporan ${year}`}>
+                    <Button
+                        variant="outline"
+                        asChild
+                        className="h-10 rounded-xl bg-card"
+                    >
+                        <a
+                            href={ReportExportController.url({
+                                query: { year },
+                            })}
+                        >
+                            <Download className="size-4" />
+                            Export CSV
+                        </a>
+                    </Button>
                     <Select
                         value={String(year)}
                         onValueChange={(value) =>

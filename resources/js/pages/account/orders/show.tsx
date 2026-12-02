@@ -1,10 +1,21 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { AlertTriangle, ArrowLeft, ExternalLink } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ExternalLink, Printer } from 'lucide-react';
+import { useState } from 'react';
 import OrderStatusPill from '@/components/account/order-status-pill';
 import OrderTimeline from '@/components/account/order-timeline';
 import PaymentInstructions from '@/components/account/payment-instructions';
 import PaymentProofForm from '@/components/account/payment-proof-form';
 import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { Spinner } from '@/components/ui/spinner';
 import { formatDate, formatRupiah } from '@/lib/format';
 import { cancel, index } from '@/routes/account/orders';
 import type { BankAccount, OrderDetail } from '@/types/order';
@@ -42,42 +53,74 @@ function Row({
 }
 
 export default function OrderShow({ order, bank_accounts }: Props) {
+    const [cancelOpen, setCancelOpen] = useState(false);
+    const [cancelling, setCancelling] = useState(false);
+
+    const handleCancelOrder = () => {
+        router.post(
+            cancel.url(order.code),
+            {},
+            {
+                preserveScroll: true,
+                onStart: () => setCancelling(true),
+                onFinish: () => {
+                    setCancelling(false);
+                    setCancelOpen(false);
+                },
+            },
+        );
+    };
+
     return (
         <>
             <Head title={`Pesanan ${order.code}`} />
 
+            <div className="mb-6 hidden border-b border-border pb-4 print:block">
+                <p className="label-spec text-muted-foreground">
+                    AFA MOTORS · Ringkasan Pesanan
+                </p>
+                <p className="mt-1 font-mono text-sm">
+                    Kode Pesanan: {order.code} · Tanggal:{' '}
+                    {formatDate(order.created_at)}
+                </p>
+            </div>
+
             <Link
                 href={index()}
-                className="inline-flex items-center gap-2 label-spec text-muted-foreground transition-colors hover:text-foreground"
+                className="inline-flex items-center gap-2 label-spec text-muted-foreground transition-colors hover:text-foreground print:hidden"
             >
                 <ArrowLeft className="size-3.5" />
                 Semua pesanan
             </Link>
 
-            <header className="mt-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <header className="mt-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between print:mt-0">
                 <div className="min-w-0">
                     <h1 className="font-display text-display-lg font-extrabold break-words uppercase">
                         {order.car_name}
                     </h1>
                 </div>
                 <div className="flex flex-col items-start gap-3 md:items-end">
-                    <OrderStatusPill
-                        label={order.status.label}
-                        tone={order.status.tone}
-                    />
+                    <div className="flex flex-wrap items-center gap-2.5">
+                        <OrderStatusPill
+                            label={order.status.label}
+                            tone={order.status.tone}
+                        />
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => window.print()}
+                            className="rounded-full print:hidden"
+                        >
+                            <Printer className="size-3.5" />
+                            Cetak ringkasan
+                        </Button>
+                    </div>
                     {order.can_cancel && (
                         <button
                             type="button"
-                            onClick={() => {
-                                if (
-                                    window.confirm(
-                                        `Batalkan pesanan ${order.code}?`,
-                                    )
-                                ) {
-                                    router.post(cancel.url(order.code));
-                                }
-                            }}
-                            className="label-spec text-muted-foreground transition-colors hover:text-ember"
+                            onClick={() => setCancelOpen(true)}
+                            className="label-spec text-muted-foreground transition-colors hover:text-ember print:hidden"
                         >
                             Batalkan pesanan
                         </button>
@@ -106,7 +149,10 @@ export default function OrderShow({ order, bank_accounts }: Props) {
                                 dueAt={order.payment_due_at}
                                 banks={bank_accounts}
                             />
-                            <section aria-labelledby="proof-form-title">
+                            <section
+                                aria-labelledby="proof-form-title"
+                                className="print:hidden"
+                            >
                                 <h2
                                     id="proof-form-title"
                                     className="mb-5 font-display text-2xl font-extrabold uppercase"
@@ -254,6 +300,39 @@ export default function OrderShow({ order, bank_accounts }: Props) {
                     />
                 </aside>
             </div>
+
+            <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
+                <DialogContent className="rounded-2xl sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>
+                            Batalkan pesanan {order.code}?
+                        </DialogTitle>
+                        <DialogDescription>
+                            Pesanan {order.car_name} akan dibatalkan dan tidak
+                            dapat dilanjutkan lagi.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter className="gap-2">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setCancelOpen(false)}
+                            disabled={cancelling}
+                        >
+                            Kembali
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="destructive"
+                            onClick={handleCancelOrder}
+                            disabled={cancelling}
+                        >
+                            {cancelling && <Spinner />}
+                            Ya, batalkan
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </>
     );
 }

@@ -299,7 +299,7 @@ export default function AiAdvisor() {
                 aria-label="Buka AI Car Advisor"
                 title="Tanya AI Car Advisor"
                 className={cn(
-                    'fixed right-4 bottom-4 z-40 inline-flex items-center gap-2 rounded-full bg-ember px-5 py-3 text-sm font-semibold text-ember-foreground shadow-[0_10px_40px_-10px] shadow-ember/60 transition duration-300 hover:bg-ember/90 focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:right-6 sm:bottom-6',
+                    'fixed right-4 bottom-4 z-40 inline-flex items-center gap-2 rounded-full bg-ember px-5 py-3 text-sm font-semibold text-ember-foreground shadow-[0_10px_40px_-10px] shadow-ember/60 transition duration-300 hover:bg-ember/90 focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:right-6 sm:bottom-6 print:hidden',
                     EASE,
                     open && 'pointer-events-none scale-90 opacity-0',
                 )}
@@ -315,7 +315,7 @@ export default function AiAdvisor() {
                 aria-labelledby="ai-advisor-title"
                 inert={!open}
                 className={cn(
-                    'fixed inset-0 z-50 flex origin-bottom-right flex-col overflow-hidden bg-background text-foreground transition-[opacity,transform,visibility] duration-300 sm:inset-auto sm:right-6 sm:bottom-6 sm:h-[min(680px,calc(100svh-3rem))] sm:w-[400px] sm:rounded-3xl sm:border sm:border-border sm:shadow-2xl',
+                    'fixed inset-0 z-50 flex origin-bottom-right flex-col overflow-hidden bg-background text-foreground transition-[opacity,transform,visibility] duration-300 sm:inset-auto sm:right-6 sm:bottom-6 sm:h-[min(680px,calc(100svh-3rem))] sm:w-[400px] sm:rounded-3xl sm:border sm:border-border sm:shadow-2xl print:hidden',
                     EASE,
                     open
                         ? 'visible translate-y-0 scale-100 opacity-100'
