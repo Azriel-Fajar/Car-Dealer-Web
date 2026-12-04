@@ -16,17 +16,14 @@ const sectionOf = (pathname: string): string | null =>
         (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
     ) ?? null;
 
-// Account tabs span two URL prefixes; treat them as one section.
-const normalize = (section: string | null): string | null =>
-    section === '/settings' ? '/account' : section;
-
 /**
  * Whether an Inertia visit should play the page-transition curtain. Only a
  * full GET visit to a different pathname does: partial reloads, preserveState
  * visits (catalog filters, pagination), prefetches, async reloads, form posts
  * and query-only changes (compare remove) keep the page in place. So does
  * moving between pages of the same tabbed section (admin dashboard, my
- * account incl. settings); entering or leaving a section still plays it.
+ * account) and any visit to or from settings; entering or leaving a section
+ * still plays it.
  */
 export function shouldShowCurtain(current: URL, visit: CurtainVisit): boolean {
     if (visit.method.toLowerCase() !== 'get') {
@@ -45,9 +42,18 @@ export function shouldShowCurtain(current: URL, visit: CurtainVisit): boolean {
         return false;
     }
 
-    const section = normalize(sectionOf(current.pathname));
+    // Settings is shared by staff and customers; opening or leaving it never
+    // plays the curtain, wherever the visit comes from.
+    if (
+        sectionOf(current.pathname) === '/settings' ||
+        sectionOf(visit.url.pathname) === '/settings'
+    ) {
+        return false;
+    }
 
-    if (section && section === normalize(sectionOf(visit.url.pathname))) {
+    const section = sectionOf(current.pathname);
+
+    if (section && section === sectionOf(visit.url.pathname)) {
         return false;
     }
 

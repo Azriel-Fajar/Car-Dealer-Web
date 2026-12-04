@@ -93,6 +93,21 @@ describe('shouldShowCurtain', () => {
         ).toBe(false);
     });
 
+    it('skips opening or leaving settings from the dashboard', () => {
+        expect(
+            shouldShowCurtain(
+                url('/dashboard'),
+                visit({ url: url('/settings/profile') }),
+            ),
+        ).toBe(false);
+        expect(
+            shouldShowCurtain(
+                url('/settings/profile'),
+                visit({ url: url('/dashboard') }),
+            ),
+        ).toBe(false);
+    });
+
     it('still plays between sections', () => {
         expect(
             shouldShowCurtain(
