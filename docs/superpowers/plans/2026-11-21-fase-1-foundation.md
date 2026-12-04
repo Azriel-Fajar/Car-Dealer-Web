@@ -1,4 +1,4 @@
-# Fase 1 — Foundation Implementation Plan
+# Fase 1 - Foundation Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -293,7 +293,7 @@ public function test_user_deactivated_mid_session_is_logged_out_on_next_request(
   $this->get(route('dashboard'))->assertRedirect(route('login'))->assertSessionHasErrors(['email' => EnsureUserIsActive::MESSAGE]);
   $this->assertGuest(); }
 
-// tests/Feature/SecurityHeadersTest.php — assert literal values, not the const
+// tests/Feature/SecurityHeadersTest.php - assert literal values, not the const
 private const EXPECTED = [
     'X-Frame-Options' => 'SAMEORIGIN',
     'X-Content-Type-Options' => 'nosniff',
@@ -483,7 +483,7 @@ Expected: all green.
 - [ ] **Step 1: Write the failing test**
 
 ```php
-// tests/Feature/SurfaceTest.php — inspect only the <html> tag (the <style> also mentions the class)
+// tests/Feature/SurfaceTest.php - inspect only the <html> tag (the <style> also mentions the class)
 private function htmlTag(TestResponse $r): string { preg_match('/<html[^>]*>/', $r->getContent(), $m); return $m[0]; }
 public function test_public_auth_and_customer_pages_use_public_surface(): void
 { $this->assertStringContainsString('surface-public', $this->htmlTag($this->get(route('home'))));
@@ -553,7 +553,7 @@ Expected: all green. `public/build/manifest.json` references `.woff2` files for 
   - Below `md`, a menu button (`aria-label` `Buka menu` / `Tutup menu`) opens `MobileMenu`. It is built on the shadcn `Sheet` (focus trap, Esc) with a Motion stagger on the links. `useReducedMotion()` turns the stagger off.
   - The header is transparent at the top and `bg-background/80 backdrop-blur` after 24px of scroll.
   - Footer:
-    - tagline `Dealer mobil baru & bekas pilihan — jual beli, kredit, servis & trade-in.`
+    - tagline `Dealer mobil baru & bekas pilihan - jual beli, kredit, servis & trade-in.`
     - dummy contact `Jl. Teuku Umar No. 88, Denpasar, Bali` · `(0361) 123 456` · `halo@pemecut.test`
     - `© {tahun berjalan} Pemecut Motors. Hak cipta dilindungi.`
 - Auth copy (all visible strings Indonesian; key strings fixed):
@@ -566,7 +566,7 @@ Expected: all green. `public/build/manifest.json` references `.woff2` files for 
   - two-factor-challenge: `Kode autentikasi` / `Kode pemulihan`.
 - The auth layout keeps its props and structure. Its root becomes `surface-public dark`, it calls `usePublicSurface()`, the wordmark links to `home()`, and the title uses `font-display uppercase`.
 - Home hero (static):
-  - eyebrow `label-spec` `01 — Pemecut Motors`
+  - eyebrow `label-spec` `01 - Pemecut Motors`
   - h1 `Temukan Mobil Impianmu` in `font-display text-display-xl uppercase`
   - sub-copy `Mobil baru & bekas terkurasi, simulasi kredit transparan, dan test drive tanpa ribet.`
   - CTA `Cari Mobil Impianmu ↗` with `href="#sorotan"`, pointing to an empty `<section id="sorotan">` that Task 7 fills
@@ -647,7 +647,7 @@ Check `/`, `/login`, `/register` and `/forgot-password`:
 - Page copy:
   - Dashboard (ref 3 style):
     - greeting `Selamat datang, {nama depan}` with a role badge
-    - four KPI cards with `label-spec` labels `Revenue booking · bulan ini`, `Pesanan`, `Menunggu verifikasi` and `Test drive hari ini`. Each value is `—` in `font-display`, captioned `Belum ada data`. One card uses the black-accent style.
+    - four KPI cards with `label-spec` labels `Revenue booking · bulan ini`, `Pesanan`, `Menunggu verifikasi` and `Test drive hari ini`. Each value is `-` in `font-display`, captioned `Belum ada data`. One card uses the black-accent style.
     - two panels, `Penjualan per bulan` (`Belum ada data penjualan.`) and `Pesanan terbaru` (`Belum ada pesanan.`)
     - breadcrumb `Ringkasan`
   - Account:
@@ -739,7 +739,7 @@ Expected: all green.
   1. Hero: the h1 uses `splitLines`, the decorative background layer uses `parallax`, and the CTA calls `getLenis()?.scrollTo('#sorotan')`, falling back to the native anchor.
   2. Statement with `scrubWords`: `Setiap unit kami pilih dengan teliti, supaya Anda cukup memikirkan satu hal: ke mana perjalanan berikutnya.`
   3. `#sorotan` (`Sorotan Minggu Ini`): three placeholder cards (`01 PICK OF THE WEEK`, `02`, `03`).
-     - Each card has `label-spec` rows `0–100`, `POWER` and `ENGINE` with values `—`, plus `Contoh harga` with `formatRupiah(485000000)` and `formatRupiahShort(9800000) + ' / bln'`.
+     - Each card has `label-spec` rows `0–100`, `POWER` and `ENGINE` with values `-`, plus `Contoh harga` with `formatRupiah(485000000)` and `formatRupiahShort(9800000) + ' / bln'`.
      - At ≥1024 with no reduced motion, the section pins and the cards scroll horizontally.
      - Otherwise it is a CSS `overflow-x-auto snap-x` carousel inside the container, so the page itself never scrolls horizontally.
   4. Services `01 Jual Beli`, `02 Kredit`, `03 Servis & Trade-in`, each with `data-reveal`.
@@ -778,7 +778,7 @@ Use `javascript_tool` and `resize_window`.
 - Consumes: the code from Tasks 1–7, which is the source of truth for names, routes and values; read it, do not copy from this plan. Also consumes the spec sections Database, User flow, AI Car Advisor, Keamanan, Deploy.
 - Produces: the two docs. Later phases update them at the end of each phase.
 
-**DOKUMENTASI.md** is in Indonesian, with exactly these 16 `##` headings in this order. Any section, or part of one, belonging to a later phase is marked `_(Direncanakan — Fase N)_` and gets a short summary from the spec.
+**DOKUMENTASI.md** is in Indonesian, with exactly these 16 `##` headings in this order. Any section, or part of one, belonging to a later phase is marked `_(Direncanakan - Fase N)_` and gets a short summary from the spec.
 1. `Ringkasan Proyek & Pemetaan Syarat Tugas`: a table mapping each syarat to its evidence and code location: Laravel 13, MySQL/phpMyAdmin (`car_dealer`), ≥2 roles (`App\Enums\Role`), session auth (Fortify + `SESSION_DRIVER=database` + table `sessions` + `EnsureRole`), CRUD (planned list from the spec's "Cakupan CRUD"), tema, tampilan & alur bisnis, GitHub (`github.com/Azriel-Fajar/Car-Dealer`), bonus deploy.
 2. `Tech Stack & Alasan Pemilihan`: actual versions from `composer.json` and `package.json`.
 3. `Setup Lokal`:

@@ -245,7 +245,7 @@ export default function TestDrivesIndex({
                                             <TableCell className="text-muted-foreground">
                                                 {drive.showroom
                                                     ? `${drive.showroom.name}, ${drive.showroom.city}`
-                                                    : '—'}
+                                                    : '-'}
                                             </TableCell>
                                             <TableCell>
                                                 <StatusPill
@@ -255,7 +255,7 @@ export default function TestDrivesIndex({
                                                 </StatusPill>
                                             </TableCell>
                                             <TableCell className="text-muted-foreground">
-                                                {drive.sales ?? '—'}
+                                                {drive.sales ?? '-'}
                                             </TableCell>
                                             <TableCell className="pr-4 text-right">
                                                 {actions.length > 0 && (

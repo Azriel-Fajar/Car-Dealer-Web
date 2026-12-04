@@ -135,7 +135,7 @@ export default function TestDriveButton({
                                                 value={showroom.id}
                                                 className="bg-background"
                                             >
-                                                {showroom.name} —{' '}
+                                                {showroom.name} -{' '}
                                                 {showroom.city}
                                             </option>
                                         ))}

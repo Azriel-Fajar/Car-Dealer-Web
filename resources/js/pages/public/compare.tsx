@@ -89,7 +89,7 @@ const rows: Row[] = [
         label: '0–100 km/j',
         value: (c) => (c.accel_0_100 ? Number(c.accel_0_100) : null),
         display: (c) =>
-            c.accel_0_100 ? `${Number(c.accel_0_100)} detik` : '—',
+            c.accel_0_100 ? `${Number(c.accel_0_100)} detik` : '-',
         best: 'min',
     },
     {
@@ -101,7 +101,7 @@ const rows: Row[] = [
     {
         label: 'Jarak tempuh',
         value: (c) => c.range_km,
-        display: (c) => (c.range_km ? `${number.format(c.range_km)} km` : '—'),
+        display: (c) => (c.range_km ? `${number.format(c.range_km)} km` : '-'),
         best: 'max',
     },
     {

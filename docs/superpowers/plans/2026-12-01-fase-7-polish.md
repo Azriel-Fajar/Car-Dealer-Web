@@ -1,8 +1,8 @@
-# Fase 7 — Polish, Hardening & Finalisasi Dokumentasi
+# Fase 7 - Polish, Hardening & Finalisasi Dokumentasi
 
 **Goal:** Melengkapi aset foto studio mobil yang tersisa di seeder, menambahkan hardening keamanan (`Content-Security-Policy` dan `trustProxies`), melakukan pass responsif / reduced-motion / aksesibilitas / performa, serta memfinalisasi dokumentasi (`DOKUMENTASI.md`, `FLOWCHART.md` + ekspor PNG di `docs/flowchart/`, dan `README.md`).
 
-**Spec:** `docs/superpowers/specs/2026-11-20-car-dealer-design.md` — Fase 7 row dan bagian "Dokumentasi & flowchart" serta "Verifikasi".
+**Spec:** `docs/superpowers/specs/2026-11-20-car-dealer-design.md` - Fase 7 row dan bagian "Dokumentasi & flowchart" serta "Verifikasi".
 
 ## Rulings
 

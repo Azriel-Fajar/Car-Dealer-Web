@@ -1,4 +1,4 @@
-# AFA Motors — Website Dealer Mobil
+# AFA Motors - Website Dealer Mobil
 
 Aplikasi web dealer mobil lengkap berbasis **Laravel 13**, **Inertia + React 19 + TypeScript**, dan **MySQL/MariaDB** (XAMPP/phpMyAdmin) untuk Tugas Akhir Pemrograman Web.
 
@@ -47,6 +47,6 @@ Aplikasi web dealer mobil lengkap berbasis **Laravel 13**, **Inertia + React 19 
 
 ## Dokumentasi Lengkap
 
-- [Dokumentasi Teknis (`docs/DOKUMENTASI.md`)](docs/DOKUMENTASI.md) — pemetaan syarat tugas, arsitektur, ERD, matriks role, workflow bisnis, daftar route, sistem animasi, keamanan, testing, dan troubleshooting.
-- [Diagram Alur & ERD (`docs/FLOWCHART.md`)](docs/FLOWCHART.md) — diagram Mermaid (alur customer, sales, admin, test drive, state machine order & pembayaran, sequence auth, pipeline AI Advisor, ERD, dan arsitektur).
+- [Dokumentasi Teknis (`docs/DOKUMENTASI.md`)](docs/DOKUMENTASI.md) - pemetaan syarat tugas, arsitektur, ERD, matriks role, workflow bisnis, daftar route, sistem animasi, keamanan, testing, dan troubleshooting.
+- [Diagram Alur & ERD (`docs/FLOWCHART.md`)](docs/FLOWCHART.md) - diagram Mermaid (alur customer, sales, admin, test drive, state machine order & pembayaran, sequence auth, pipeline AI Advisor, ERD, dan arsitektur).
 - Ekspor PNG siap laporan ada di folder `docs/flowchart/`.

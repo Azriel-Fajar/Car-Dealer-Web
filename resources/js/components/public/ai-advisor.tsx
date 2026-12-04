@@ -53,7 +53,7 @@ const QUICK_QUESTIONS = [
 const GREETING: AdvisorMessage = {
     id: 'greeting',
     role: 'assistant',
-    text: 'Halo, aku AI Car Advisor. Ceritakan budget, kebutuhan, dan gaya berkendaramu — aku bantu pilih mobil dari katalog kami.',
+    text: 'Halo, aku AI Car Advisor. Ceritakan budget, kebutuhan, dan gaya berkendaramu - aku bantu pilih mobil dari katalog kami.',
     cars: [],
 };
 

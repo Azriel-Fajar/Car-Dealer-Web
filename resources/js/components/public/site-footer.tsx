@@ -28,7 +28,7 @@ export default function SiteFooter() {
                         <BrandWordmark className="text-3xl" />
                     </Link>
                     <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-                        Dealer mobil baru &amp; bekas pilihan — jual beli,
+                        Dealer mobil baru &amp; bekas pilihan - jual beli,
                         kredit, servis &amp; trade-in.
                     </p>
                 </div>

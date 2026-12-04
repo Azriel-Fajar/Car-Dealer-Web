@@ -415,7 +415,7 @@ export default function Checkout({
                                                         [
                                                             'Warna',
                                                             configuration.color
-                                                                ?.name ?? '—',
+                                                                ?.name ?? '-',
                                                         ],
                                                         ...configuration.options.map(
                                                             (option) => [
@@ -425,7 +425,7 @@ export default function Checkout({
                                                         ),
                                                         [
                                                             'Kontak',
-                                                            `${user.name} · ${phone || '—'}`,
+                                                            `${user.name} · ${phone || '-'}`,
                                                         ],
                                                         [
                                                             'Pembayaran',
@@ -437,8 +437,8 @@ export default function Checkout({
                                                             'Pengiriman',
                                                             delivery ===
                                                             'pickup'
-                                                                ? `Ambil di ${showroom ? `${showroom.name}, ${showroom.city}` : '—'}`
-                                                                : `Diantar ke ${address || '—'}`,
+                                                                ? `Ambil di ${showroom ? `${showroom.name}, ${showroom.city}` : '-'}`
+                                                                : `Diantar ke ${address || '-'}`,
                                                         ],
                                                     ].map(
                                                         ([label, value], i) => (

@@ -129,7 +129,7 @@ export default function HotspotViewer({
                                     <div className="flex items-start justify-between gap-3">
                                         <p className="label-spec text-ember">
                                             {String(index + 1).padStart(2, '0')}{' '}
-                                            — Fitur
+                                            - Fitur
                                         </p>
                                         <button
                                             type="button"

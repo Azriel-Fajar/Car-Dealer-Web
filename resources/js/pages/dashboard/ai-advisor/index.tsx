@@ -135,7 +135,7 @@ export default function AiAdvisorIndex({
                     <Alert variant="destructive">
                         <TriangleAlert />
                         <AlertDescription>
-                            OPENAI_API_KEY belum diisi di .env — advisor akan
+                            OPENAI_API_KEY belum diisi di .env - advisor akan
                             menjawab &quot;sedang sibuk&quot;.
                         </AlertDescription>
                     </Alert>
@@ -357,7 +357,7 @@ export default function AiAdvisorIndex({
                                             className="max-w-64 truncate text-muted-foreground"
                                             title={log.reply_excerpt ?? ''}
                                         >
-                                            {log.reply_excerpt ?? '—'}
+                                            {log.reply_excerpt ?? '-'}
                                         </TableCell>
                                         <TableCell className="text-right font-mono">
                                             {nf.format(log.tokens)}

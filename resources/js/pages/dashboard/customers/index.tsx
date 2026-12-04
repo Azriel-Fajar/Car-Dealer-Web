@@ -122,7 +122,7 @@ export default function CustomersIndex({
                                         <TableCell>
                                             {customer.email}
                                             <span className="block font-mono text-xs text-muted-foreground">
-                                                {customer.phone ?? '—'}
+                                                {customer.phone ?? '-'}
                                             </span>
                                         </TableCell>
                                         <TableCell className="text-right font-mono">
@@ -136,7 +136,7 @@ export default function CustomersIndex({
                                                 ? formatDate(
                                                       customer.last_order_at,
                                                   )
-                                                : '—'}
+                                                : '-'}
                                         </TableCell>
                                         <TableCell className="whitespace-nowrap text-muted-foreground">
                                             {formatDate(customer.created_at)}

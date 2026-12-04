@@ -234,7 +234,7 @@ function Summary({
                     ...rows,
                     [
                         'Showroom',
-                        showroom ? `${showroom.name}, ${showroom.city}` : '—',
+                        showroom ? `${showroom.name}, ${showroom.city}` : '-',
                     ],
                 ].map(([label, value]) => (
                     <div

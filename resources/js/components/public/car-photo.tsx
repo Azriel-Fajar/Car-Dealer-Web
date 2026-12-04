@@ -17,7 +17,7 @@ type CarPhotoProps = {
 /**
  * Car photo in an aspect-ratio box. Without a usable `src` (none uploaded, or
  * it fails to load) it renders the Fase 1 placeholder: brand wordmark, index
- * numeral and ember glow — never a broken image.
+ * numeral and ember glow - never a broken image.
  */
 export default function CarPhoto({
     src,

@@ -1,4 +1,4 @@
-# Fase 2 — Domain Katalog Implementation Plan
+# Fase 2 - Domain Katalog Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -8,7 +8,7 @@
 
 **Tech Stack:** Laravel 13 / PHP 8.5 (no intl), Inertia 3, React 19, TypeScript, Tailwind 4, shadcn/ui, Wayfinder (`--with-form`), Pest (class-style tests), Vite+ (`vp`).
 
-**Spec:** `docs/superpowers/specs/2026-11-20-car-dealer-design.md` — sections "Database", "Role & hak akses", "Halaman & desain → Staff /dashboard", "Keamanan aplikasi", Fase 2 row of "Fase implementasi". Previous plan (style, constraints, existing pieces): `docs/superpowers/plans/2026-11-21-fase-1-foundation.md`.
+**Spec:** `docs/superpowers/specs/2026-11-20-car-dealer-design.md` - sections "Database", "Role & hak akses", "Halaman & desain → Staff /dashboard", "Keamanan aplikasi", Fase 2 row of "Fase implementasi". Previous plan (style, constraints, existing pieces): `docs/superpowers/plans/2026-11-21-fase-1-foundation.md`.
 
 ## Global Constraints
 
@@ -21,7 +21,7 @@
 - Green at the end of every task: `php artisan test`, `npm run build`, `npm run types:check`, `npm run check`, `vendor/bin/pint --test`, `vendor/bin/phpstan analyse --memory-limit=1G` (level 7; without the flag it dies at 128 MB).
 - After any route change run `php artisan wayfinder:generate --with-form`. Generated `resources/js/{routes,actions,wayfinder}` are gitignored.
 - UI copy Indonesian, identifiers English. Money shown as `Rp 485.000.000`. Dashboard is the light neutral surface (no Lenis, no GSAP).
-- `$fillable` explicit on every model (use the `#[Fillable([...])]` attribute like `User`). `users.role` and `users.is_active` stay non-fillable — set them with `forceFill`.
+- `$fillable` explicit on every model (use the `#[Fillable([...])]` attribute like `User`). `users.role` and `users.is_active` stay non-fillable - set them with `forceFill`.
 - No new Composer or npm packages.
 - Layouts responsive at 375 / 768 / 1280 / 1920 px with no horizontal page scroll; wide tables scroll inside their own `overflow-x-auto` wrapper.
 - Flash feedback uses the existing mechanism: `Inertia::flash('toast', ['type' => 'success'|'error', 'message' => '...'])`.
@@ -45,7 +45,7 @@
 - **Hotspots** are stored on `cars.hotspots` as a JSON list of `{x: float, y: float, title: string, description: string}` with `x`,`y` percentages (0–100, one decimal) relative to the cover image. Max 8.
 - **Cover image.** Exactly one `is_cover` per car once it has images: first upload becomes cover; setting a new cover clears the old; deleting the cover promotes the lowest `sort_order` image.
 - **Authorization** for master data is `role:admin` route middleware (the whole group is admin-only, so policies add nothing in this phase). Sales get 403 on every `/dashboard/{brands,categories,showrooms,cars,users}` route.
-- **Deletes.** Cars soft-delete (index filter "Terhapus" + restore action; no force delete). Brands/categories: FK `restrictOnDelete`, controller pre-checks and refuses. Showrooms: hard delete, cars keep `showroom_id = null`. Users: hard delete only when the user has no future relations — in this phase always allowed except self and last active admin.
+- **Deletes.** Cars soft-delete (index filter "Terhapus" + restore action; no force delete). Brands/categories: FK `restrictOnDelete`, controller pre-checks and refuses. Showrooms: hard delete, cars keep `showroom_id = null`. Users: hard delete only when the user has no future relations - in this phase always allowed except self and last active admin.
 - **Seed images.** The seeder creates no image files (no downloads). The UI shows a neutral placeholder (car silhouette icon) when a car has no cover. Real photos are added via the dashboard or in Fase 3.
 - **List/Cards toggle** is only on the cars index (query `view=cards|list`, default `list`). Other indexes are list only.
 - **Index query params:** `q` (search), resource filters (cars: `brand`, `category`, `status`, `trashed=1`; users: `role`, `active`), `page`. Paginate 10 per page with `->withQueryString()`. Search uses `where like` on name (cars: name or brand name; users: name or email; showrooms: name or city).
@@ -83,7 +83,7 @@
   - `Car` with `SoftDeletes`; fillable: brand_id, category_id, showroom_id, name, slug, year, base_price, fuel_type, transmission, engine, power_hp, torque_nm, accel_0_100 (`decimal(4,1)` nullable), top_speed, range_km (nullable), seats, mileage_km, condition, stock, badge (nullable), status, description (text nullable), hotspots (json nullable, cast `array`), is_featured. Casts: enums for fuel_type/transmission/condition/badge/status, `is_featured` bool. Relations: `brand()`, `category()`, `showroom()`, `images()` (ordered by `sort_order`), `cover(): HasOne` (`ofMany` where `is_cover`), `colors()`, `options()`. Scope `published()`.
   - `CarImage` (car_id, path, sort_order, is_cover; `url` appended), `CarColor` (car_id, name, hex `char(7)`, price_delta `bigInteger` signed default 0, image_path nullable; `image_url`), `CarOption` (car_id, group `OptionGroup`, name, description nullable, price unsigned bigint, image_path nullable; `image_url`). Child FKs `cascadeOnDelete`.
   - `Car` FKs: brand_id & category_id `restrictOnDelete`, showroom_id nullable `nullOnDelete`.
-  - `CarSlug::for(string $brandName, string $name, int $year, ?int $ignoreId = null): string` — unique across `cars` including trashed.
+  - `CarSlug::for(string $brandName, string $name, int $year, ?int $ignoreId = null): string` - unique across `cars` including trashed.
   - Factories: `BrandFactory`, `CategoryFactory`, `ShowroomFactory`, `CarFactory` (states `published()`, `draft()`, `soldOut()`), `CarImageFactory` (state `cover()`), `CarColorFactory`, `CarOptionFactory`.
   - `HasOptions::options()` returns `[['value' => 'petrol', 'label' => 'Bensin'], ...]` in case order.
 
@@ -94,7 +94,7 @@
 `CatalogSchemaTest`:
 - `test_car_relations_and_casts`: a factory car with 2 colors, 2 options, 3 images (second is cover) → `$car->cover->id` is the second image, `$car->fuel_type instanceof FuelType`, `$car->hotspots` round-trips `[['x' => 12.5, 'y' => 40.0, 'title' => 'LED', 'description' => 'Lampu']]`.
 - `test_deleting_car_soft_deletes_and_keeps_children`: `$car->delete()` → `assertSoftDeleted`, colors count unchanged.
-- `test_brand_with_cars_cannot_be_hard_deleted_at_db_level`: expects `QueryException` on `$brand->delete()` (enable FK on sqlite — Laravel does by default).
+- `test_brand_with_cars_cannot_be_hard_deleted_at_db_level`: expects `QueryException` on `$brand->delete()` (enable FK on sqlite - Laravel does by default).
 - `test_deleting_showroom_nulls_car_showroom`.
 - `test_car_slug_is_unique_including_trashed`: create + trash `toyota-fortuner-2024`; `CarSlug::for('Toyota','Fortuner',2024)` → `toyota-fortuner-2024-2`; with `$ignoreId` of the existing row → `toyota-fortuner-2024`.
 - `test_published_scope`.
@@ -137,17 +137,17 @@ Cars (10, all `published` except the last which is `draft`; at least 3 `is_featu
   - Route group in `routes/dashboard.php`: `Route::middleware(['auth', 'role:admin'])->prefix('dashboard')->name('dashboard.')->group(...)`. Brands: `Route::resource('brands', BrandController::class)->except(['create','show','edit'])` plus `POST /dashboard/brands/{brand}` handled by spoofed `PUT` for multipart (forms send `_method=PUT`).
   - Index Inertia props shape used by every list page: `{ items: Paginated<T>, filters: Record<string,string|null> }`; `Paginated<T>` = Laravel paginator JSON (`data`, `current_page`, `last_page`, `per_page`, `total`, `from`, `to`, `links: {url: string|null, label: string, active: boolean}[]`).
   - Kit components (props are the contract):
-    - `DataToolbar({ search: string, onSearch(q: string), filters?: ReactNode, actions?: ReactNode })` — debounced (300 ms) search input with icon, filter slot, primary action slot; wraps on mobile.
-    - `DataTableShell({ children })` — rounded card + `overflow-x-auto`.
+    - `DataToolbar({ search: string, onSearch(q: string), filters?: ReactNode, actions?: ReactNode })` - debounced (300 ms) search input with icon, filter slot, primary action slot; wraps on mobile.
+    - `DataTableShell({ children })` - rounded card + `overflow-x-auto`.
     - `StatusPill({ tone: 'success'|'warning'|'danger'|'neutral'|'info', children })`.
-    - `RowActions({ items: {label: string, onSelect(): void, destructive?: boolean, icon?: LucideIcon}[] })` — "⋯" dropdown.
-    - `PaginationBar({ meta: Paginated<unknown> })` — "Menampilkan 1–10 dari 34" + prev/next + page links via Inertia `Link` with `preserveScroll`.
+    - `RowActions({ items: {label: string, onSelect(): void, destructive?: boolean, icon?: LucideIcon}[] })` - "⋯" dropdown.
+    - `PaginationBar({ meta: Paginated<unknown> })` - "Menampilkan 1–10 dari 34" + prev/next + page links via Inertia `Link` with `preserveScroll`.
     - `ConfirmDeleteDialog({ open, onOpenChange, title, description, onConfirm, processing })`.
     - `EmptyState({ icon, title, description, action? })`.
-    - `ImageInput({ name, currentUrl?: string|null, accept: string, error?: string })` — preview + replace.
-    - `MoneyInput({ name, defaultValue?: number, error?: string })` — shows `Rp` grouping while typing, submits digits only (hidden input).
+    - `ImageInput({ name, currentUrl?: string|null, accept: string, error?: string })` - preview + replace.
+    - `MoneyInput({ name, defaultValue?: number, error?: string })` - shows `Rp` grouping while typing, submits digits only (hidden input).
   - `lib/query.ts`: `cleanQuery(params: Record<string, string|number|boolean|null|undefined>): Record<string, string>` drops empty/null/false, stringifies numbers, `true` → `'1'`.
-  - Sidebar: group label "Master Data" (admin only) with Mobil (`Car`), Brand (`Tags`), Kategori (`Shapes`), Showroom (`MapPin`), Pengguna (`Users`) — add each link in the task that creates its page; Brand now.
+  - Sidebar: group label "Master Data" (admin only) with Mobil (`Car`), Brand (`Tags`), Kategori (`Shapes`), Showroom (`MapPin`), Pengguna (`Users`) - add each link in the task that creates its page; Brand now.
   - Brand controller flashes `toast` success messages: "Brand ditambahkan.", "Brand diperbarui.", "Brand dihapus.", and error "Brand masih dipakai {n} mobil." on blocked delete.
 
 - [ ] **Step 1: Write failing tests**
@@ -189,7 +189,7 @@ Validation: category `name` required max 40 unique. Showroom `name` required max
 **Interfaces:**
 - Produces: `dashboard.users.*` (resource `except create/show/edit`). Index filters `role` (admin/sales/customer), `active` (`1`/`0`). Rows: name, email, phone, role pill, active pill (Aktif/Nonaktif), created date (`d M Y`).
 
-Rules: store — name required max 100; email required email unique; phone nullable same regex as showroom; role required `Rule::enum(Role::class)`; is_active boolean; password required `Password::defaults()` confirmed. Update — same but password nullable (only changed when filled). Role and is_active set via `forceFill`. Admin-created users get `email_verified_at = now()`.
+Rules: store - name required max 100; email required email unique; phone nullable same regex as showroom; role required `Rule::enum(Role::class)`; is_active boolean; password required `Password::defaults()` confirmed. Update - same but password nullable (only changed when filled). Role and is_active set via `forceFill`. Admin-created users get `email_verified_at = now()`.
 
 Guards (controller, Indonesian error toast, no change saved): cannot change own role, cannot deactivate self, cannot delete self ("Tidak bisa menghapus akun sendiri."), cannot demote/deactivate/delete the last active admin ("Minimal harus ada satu admin aktif.").
 
@@ -212,7 +212,7 @@ Guards (controller, Indonesian error toast, no change saved): cannot change own 
   - `create`/`edit` props: `car` (edit only; with colors, options, images ordered, hotspots), `options: { brands: {id,name}[], categories: {id,name}[], showrooms: {id,name,city}[], fuelTypes, transmissions, conditions, statuses, badges }` (enum `options()`), `tab: 'info'|'specs'|'colors'|'options'|'images'|'hotspots'` from query `?tab=` (default `info`). Tasks 7–8 add tab bodies; this task renders the tab bar with the later tabs disabled on create (car must exist first) and showing "Segera" placeholders on edit.
   - Store redirects to `dashboard.cars.edit` with `tab=colors` and toast "Mobil ditambahkan. Lanjutkan isi warna & opsi."
 
-Validation (`CarRequest`): brand_id/category_id required exists; showroom_id nullable exists; name required max 80; year integer 1990..(current year+1); base_price required integer min 10_000_000 max 50_000_000_000; fuel_type/transmission/condition/status `Rule::enum`; badge nullable enum; engine nullable max 40; power_hp, torque_nm, top_speed, seats (2..9), stock (0..999), mileage_km (0..2_000_000) integers; range_km nullable integer required_if fuel_type=electric; accel_0_100 nullable numeric 1..30; description nullable max 5000; is_featured boolean. `condition=new` forces mileage_km ≤ 100. Publishing (`status=published`) requires the car to have ≥1 image and ≥1 color — on update only (create cannot publish: `status` must be `draft` on store, error "Simpan sebagai draft dulu, tambahkan foto & warna sebelum tayang.").
+Validation (`CarRequest`): brand_id/category_id required exists; showroom_id nullable exists; name required max 80; year integer 1990..(current year+1); base_price required integer min 10_000_000 max 50_000_000_000; fuel_type/transmission/condition/status `Rule::enum`; badge nullable enum; engine nullable max 40; power_hp, torque_nm, top_speed, seats (2..9), stock (0..999), mileage_km (0..2_000_000) integers; range_km nullable integer required_if fuel_type=electric; accel_0_100 nullable numeric 1..30; description nullable max 5000; is_featured boolean. `condition=new` forces mileage_km ≤ 100. Publishing (`status=published`) requires the car to have ≥1 image and ≥1 color - on update only (create cannot publish: `status` must be `draft` on store, error "Simpan sebagai draft dulu, tambahkan foto & warna sebelum tayang.").
 
 Index: filters brand, category, status, `trashed=1` (shows only trashed with "Pulihkan" action), search q (name or brand name), `view=list|cards`. List columns: cover thumb, name + `brand · year`, category, price `formatRupiah`, stock, status pill (Tayang=success, Draft=neutral, Terjual habis=warning), featured star, actions (Edit, Hapus). Cards: cover, badge, name, price, status pill.
 
@@ -234,7 +234,7 @@ Index: filters brand, category, status, `trashed=1` (shows only trashed with "Pu
 - Produces (all under the admin group, `->scopeBindings()`):
   - `POST cars/{car}/colors` `dashboard.cars.colors.store`, `PUT cars/{car}/colors/{color}` `.update`, `DELETE ...` `.destroy`. Rules: name required max 40 unique per car; hex `regex:/^#[0-9A-Fa-f]{6}$/`; price_delta integer -100_000_000..500_000_000; image nullable (image rules).
   - `POST cars/{car}/options`, `PUT/DELETE cars/{car}/options/{option}` (`dashboard.cars.options.*`). Rules: group enum; name required max 60; description nullable max 300; price integer 0..500_000_000; image nullable.
-  - `POST cars/{car}/images` (`images[]` up to 10 per request, each image rule; total per car ≤ 20), `PATCH cars/{car}/images/{image}/cover` (`dashboard.cars.images.cover`), `PATCH cars/{car}/images/order` (`dashboard.cars.images.order`, body `ids: int[]` — must be exactly the car's image ids), `DELETE cars/{car}/images/{image}`.
+  - `POST cars/{car}/images` (`images[]` up to 10 per request, each image rule; total per car ≤ 20), `PATCH cars/{car}/images/{image}/cover` (`dashboard.cars.images.cover`), `PATCH cars/{car}/images/order` (`dashboard.cars.images.order`, body `ids: int[]` - must be exactly the car's image ids), `DELETE cars/{car}/images/{image}`.
   - All redirect back to `dashboard.cars.edit` with the matching `tab` and a toast.
   - Cover rules per Rulings. Deleting a color/option/image deletes its file. If deleting the last image or last color of a `published` car, the car is set to `draft` and the toast says "Mobil dikembalikan ke draft karena tidak punya foto/warna."
 
@@ -256,11 +256,11 @@ UI: colors tab = swatch list (hex circle, name, `+ Rp 5.000.000` delta, thumb) w
 **Interfaces:**
 - Produces:
   - `PUT /dashboard/cars/{car}/hotspots` → `dashboard.cars.hotspots.update`, body `hotspots: {x,y,title,description}[]` replaces the whole list. Rules: array max 8; x,y required numeric 0..100; title required max 40; description required max 200. Stored rounded to 1 decimal. Redirect to edit `tab=hotspots`, toast "Hotspot disimpan."
-  - `lib/hotspots.ts`: `pointFromClick(rect: {left: number, top: number, width: number, height: number}, clientX: number, clientY: number): {x: number, y: number}` — percentage, clamped 0–100, rounded to 1 decimal.
+  - `lib/hotspots.ts`: `pointFromClick(rect: {left: number, top: number, width: number, height: number}, clientX: number, clientY: number): {x: number, y: number}` - percentage, clamped 0–100, rounded to 1 decimal.
 
-UI: cover image shown at its natural aspect ratio; clicking adds a numbered "+" marker at the click point and opens a side form for title/description; markers draggable is NOT required — edit via selecting a marker and nudging x/y number inputs; delete marker; "Simpan hotspot" submits all. No cover → EmptyState "Unggah foto & pilih cover dulu" linking to the images tab.
+UI: cover image shown at its natural aspect ratio; clicking adds a numbered "+" marker at the click point and opens a side form for title/description; markers draggable is NOT required - edit via selecting a marker and nudging x/y number inputs; delete marker; "Simpan hotspot" submits all. No cover → EmptyState "Unggah foto & pilih cover dulu" linking to the images tab.
 
-- [ ] **Step 1: Failing tests**: `hotspots.test.ts` — click at center of `{left:100, top:50, width:400, height:200}` (`300,150`) → `{x:50, y:50}`; outside the rect → clamped `{x:100, y:0}`; `(233,117)` → `{x:33.3, y:33.5}`. PHP: `test_replaces_hotspots_and_rounds`, `test_rejects_more_than_eight_and_out_of_range`, `test_empty_list_clears_hotspots`.
+- [ ] **Step 1: Failing tests**: `hotspots.test.ts` - click at center of `{left:100, top:50, width:400, height:200}` (`300,150`) → `{x:50, y:50}`; outside the rect → clamped `{x:100, y:0}`; `(233,117)` → `{x:33.3, y:33.5}`. PHP: `test_replaces_hotspots_and_rounds`, `test_rejects_more_than_eight_and_out_of_range`, `test_empty_list_clears_hotspots`.
 - [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** → PASS; full green list.
 - [ ] **Step 5: Browser check**: place 3 hotspots on a seeded car, save, reload, markers persist at the same positions at 375 px and 1280 px widths.
 

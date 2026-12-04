@@ -27,13 +27,13 @@ function specs(car: Car): { label: string; value: string }[] {
     return [
         {
             label: '0–100',
-            value: car.accel_0_100 ? `${Number(car.accel_0_100)}s` : '—',
+            value: car.accel_0_100 ? `${Number(car.accel_0_100)}s` : '-',
         },
         { label: 'Power', value: `${car.power_hp} hp` },
         electric
             ? {
                   label: 'Range',
-                  value: car.range_km ? `${km.format(car.range_km)} km` : '—',
+                  value: car.range_km ? `${km.format(car.range_km)} km` : '-',
               }
             : { label: 'Engine', value: car.engine },
     ];

@@ -403,7 +403,7 @@ function EmptyState({ resetHref }: { resetHref: string }) {
                 aria-hidden="true"
                 className="absolute inset-x-0 top-1/2 -z-10 mx-auto size-72 -translate-y-1/2 rounded-full bg-ember/10 blur-[100px]"
             />
-            <p className="label-spec text-ember">00 — Hasil</p>
+            <p className="label-spec text-ember">00 - Hasil</p>
             <h2 className="mx-auto mt-4 max-w-[16ch] font-display text-4xl leading-none font-extrabold uppercase md:text-5xl">
                 Tidak ada mobil yang cocok
             </h2>

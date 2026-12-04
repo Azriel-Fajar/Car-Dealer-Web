@@ -167,7 +167,7 @@ export default function OrdersIndex({
                                             </StatusPill>
                                         </TableCell>
                                         <TableCell className="text-muted-foreground">
-                                            {order.sales ?? '—'}
+                                            {order.sales ?? '-'}
                                         </TableCell>
                                         <TableCell className="whitespace-nowrap text-muted-foreground">
                                             {formatDate(order.created_at)}

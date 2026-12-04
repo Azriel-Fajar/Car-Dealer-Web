@@ -1,4 +1,4 @@
-# Fase 4 — Configurator, Checkout, Order, Bukti Transfer, Wishlist, /account Implementation Plan
+# Fase 4 - Configurator, Checkout, Order, Bukti Transfer, Wishlist, /account Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -8,7 +8,7 @@
 
 **Tech Stack:** Laravel 13 / PHP 8.5 (no intl), Inertia 3, React 19, TypeScript, Tailwind 4, shadcn/ui, Wayfinder (`--with-form`), Motion (configurator crossfade), Pest (class-style tests), Vite+ (`vp`).
 
-**Spec:** `docs/superpowers/specs/2026-11-20-car-dealer-design.md` — sections "Arsitektur", "Database" (configurations, configuration_option, wishlists, orders, order_status_histories, payments), "Role & hak akses", "User flow → Customer", "Halaman & desain → Publik (Configurator), Customer `/account`", "Keamanan aplikasi", "Verifikasi", Fase 4 row of "Fase implementasi". Previous plans (style, existing pieces): `docs/superpowers/plans/2026-11-25-fase-3-situs-publik.md` and earlier.
+**Spec:** `docs/superpowers/specs/2026-11-20-car-dealer-design.md` - sections "Arsitektur", "Database" (configurations, configuration_option, wishlists, orders, order_status_histories, payments), "Role & hak akses", "User flow → Customer", "Halaman & desain → Publik (Configurator), Customer `/account`", "Keamanan aplikasi", "Verifikasi", Fase 4 row of "Fase implementasi". Previous plans (style, existing pieces): `docs/superpowers/plans/2026-11-25-fase-3-situs-publik.md` and earlier.
 
 ## Global Constraints
 
@@ -20,11 +20,11 @@
 - JS unit tests are `*.test.ts` next to their module, import from `vite-plus/test`, run with `npx vp test run <file>`, and must not import from `@/routes`.
 - Green at the end of every task: `php artisan test`, `npx vp test run`, `npm run build`, `npm run types:check`, `npm run check`, `vendor/bin/pint --test`, `vendor/bin/phpstan analyse --memory-limit=1G`.
 - After any route change run `php artisan wayfinder:generate --with-form`. Generated `resources/js/{routes,actions,wayfinder}` are gitignored.
-- Models use the `#[Fillable([...])]` attribute like existing models; `status`, `user_id`, `code`, money and `verified_*` columns are never fillable from requests — set them explicitly in services.
+- Models use the `#[Fillable([...])]` attribute like existing models; `status`, `user_id`, `code`, money and `verified_*` columns are never fillable from requests - set them explicitly in services.
 - UI copy Indonesian, identifiers English. Configurator and checkout use the dark public surface (`PublicLayout`); `/account/*` uses `AccountLayout`.
 - No new packages (Composer or npm).
 - Flash feedback uses `Inertia::flash('toast', ['type' => 'success'|'error', 'message' => '...'])`.
-- Booking fee, bank accounts, due hours, credit options come from `config('dealer.*')` — never hard-coded.
+- Booking fee, bank accounts, due hours, credit options come from `config('dealer.*')` - never hard-coded.
 - Browser checks use the Claude Browser pane at `http://localhost:8000` (`composer run dev`, XAMPP MySQL running, DB seeded). Never point `.env` at SQLite. Stop any server you start.
 
 ## Review Focus
@@ -116,7 +116,7 @@
 - Consumes: Task 1 models/enums.
 - Produces: `PricingService::quote(Car $car, ?CarColor $color, Collection<int, CarOption> $options): array{base_price: int, color_delta: int, options_total: int, total: int}`.
 - Produces: `OrderStatusService::transition(Order $order, OrderStatus $to, ?User $by, ?string $note = null): Order` (throws `InvalidOrderTransition` with message "Status {from} tidak bisa diubah ke {to}." using labels), `OrderStatusService::record(Order $order, ?User $by, string $note): void` (writes the current status as a history row; used at creation), `OrderStatusService::canTransition(OrderStatus $from, OrderStatus $to): bool`.
-- Produces: `OrderCode::next(?CarbonInterface $at = null): string` — must be called inside a DB transaction.
+- Produces: `OrderCode::next(?CarbonInterface $at = null): string` - must be called inside a DB transaction.
 - Produces TS: `quoteConfiguration(basePrice, colorDelta, optionPrices): ConfigurationQuote` (`{basePrice, colorDelta, optionsTotal, total}`).
 
 - [x] **Step 1:** `PricingServiceTest`: Rulings fixture (exact four numbers); null color and no options → total = base_price. `OrderStatusServiceTest`: every allowed edge passes and writes one history row with `changed_by` and note; data-provider of invalid edges (`pending_payment→booking_paid`, `completed→cancelled`, `cancelled→pending_payment`, `ready→processing`) throws and writes nothing; `OrderCode::next` → `PM-2611-0001` for Nov 2026 with no orders, `PM-2611-0004` after three, `PM-2612-0001` in December. RED → implement → GREEN.
@@ -184,7 +184,7 @@
 - Consumes: everything above.
 - Produces: `GET /account` props `active_orders: OrderSummary[]` (not completed/cancelled, max 3, latest first, each with `timeline` of its last 3 entries), `wishlist_count: int`.
 
-- [x] **Step 1:** `AccountAccessTest` (spec role table, Fase 4 rows): data-provider over every new route × guest/customer/sales/admin — guest → login redirect for account/checkout/wishlist/proof, customer 200/302 where owner, sales/admin 403 on `/account*`, `/checkout`, `/wishlist/*`; configurator GET open to all four. Overview shows only the user's active orders. RED → GREEN.
+- [x] **Step 1:** `AccountAccessTest` (spec role table, Fase 4 rows): data-provider over every new route × guest/customer/sales/admin - guest → login redirect for account/checkout/wishlist/proof, customer 200/302 where owner, sales/admin 403 on `/account*`, `/checkout`, `/wishlist/*`; configurator GET open to all four. Overview shows only the user's active orders. RED → GREEN.
 - [x] **Step 2:** UI: overview card "Pesanan aktif" lists active orders (pill + mini timeline + link) or the existing empty state; wishlist count card; test drive card unchanged. Tabs Ringkasan · Pesanan · Wishlist · Pengaturan with active state for nested order pages.
 - [x] **Step 3:** Docs: DOKUMENTASI (tables, status machine, pricing formula, routes, policies, private proof storage, rate limiters, how to test the flow) and FLOWCHART (Mermaid: checkout flow with login round-trip, order status state diagram, upload sequence).
 - [x] **Step 4:** Browser end-to-end on MariaDB: guest configures seeded car → Checkout → register → back on checkout with same config → credit + pickup → order page → copy rekening → upload a jpg → status "Menunggu Verifikasi" and timeline updated; log in as sales and open the proof URL (200); log in as a second customer and open the first order URL (403). Check phpMyAdmin: `configurations`, `orders`, `order_status_histories`, `payments` rows, proof file under `storage/app/private/payments/`. 375 and 1280 px, no console errors.

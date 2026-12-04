@@ -1,12 +1,12 @@
-# Dokumentasi Teknis — AFA Motors
+# Dokumentasi Teknis - AFA Motors
 
-> Finalisasi Fase 7 (Polish & Hardening). Dokumen ini merangkum seluruh implementasi Fase 1–7 sesuai spesifikasi (`docs/superpowers/specs/2026-11-20-car-dealer-design.md`). Diagram Mermaid ada di [FLOWCHART.md](FLOWCHART.md) beserta ekspor PNG siap-laporan di `docs/flowchart/`. Bagian opsional (deploy) ditandai `_(Direncanakan — Fase 8, bonus)_`.
+> Finalisasi Fase 7 (Polish & Hardening). Dokumen ini merangkum seluruh implementasi Fase 1–7 sesuai spesifikasi (`docs/superpowers/specs/2026-11-20-car-dealer-design.md`). Diagram Mermaid ada di [FLOWCHART.md](FLOWCHART.md) beserta ekspor PNG siap-laporan di `docs/flowchart/`. Bagian opsional (deploy) ditandai `_(Direncanakan - Fase 8, bonus)_`.
 
 ## Ringkasan Proyek & Pemetaan Syarat Tugas
 
 AFA Motors adalah website dealer mobil lengkap (tugas akhir pemrograman web, tema kelompok Dealer Mobil). Guest bebas melihat katalog, filter, compare, dan configurator tanpa login; login baru diminta saat checkout, test drive, dan wishlist. Tampilan publik berupa dark cinematic dengan animasi scroll halus; dashboard staf berupa light neutral. Seluruh teks antarmuka berbahasa Indonesia, kode dan identifier berbahasa Inggris.
 
-Pemetaan ke syarat tugas dosen:
+Pemetaan ke syarat tugas asisten dosen:
 
 | No    | Syarat                                                      | Bukti / fitur                                                                                                                                                                                                                                                                                                                                                                                                                                         | Lokasi kode                                                                                                              |
 | ----- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -17,8 +17,7 @@ Pemetaan ke syarat tugas dosen:
 | 5     | Semua fitur CRUD                                            | Sudah berjalan (Fase 2), semuanya oleh admin di `/dashboard`: CRUD Brands, Categories, Showrooms, Users, dan Cars (+warna, opsi, foto, hotspot; hapus bersifat soft delete + pulihkan). Fase 3 menambah Inquiries (dibuat guest lewat `/contact`). Fase 4–5 menambah Orders (checkout customer, proses staf), Payments (upload customer, verifikasi staf), Wishlist, Test drives (booking customer, kelola staf), dan pengelolaan Inquiries oleh staf | Lihat bagian "Fitur per Halaman & Daftar CRUD"; `app/Http/Controllers/Dashboard/`, `tests/Feature/Dashboard/`            |
 | 6     | Sesuai tema                                                 | Dealer mobil: katalog, configurator, checkout booking fee, test drive, AI advisor                                                                                                                                                                                                                                                                                                                                                                     | Spesifikasi, bagian "Halaman & desain"                                                                                   |
 | 7     | Tampilan + fungsionalitas sesuai alur bisnis                | Tiga layout (public, account, dashboard), dashboard master data dan operasional staf sudah berjalan; alur order end-to-end dengan state machine + email notifikasi (Fase 4–5), AI Car Advisor dengan kontrol admin (Fase 6)                                                                                                                                                                                                                           | `resources/js/layouts/`, [FLOWCHART.md](FLOWCHART.md)                                                                    |
-| 8     | Kode di GitHub                                              | `github.com/Azriel-Fajar/Car-Dealer` (repo ini)                                                                                                                                                                                                                                                                                                                                                                                                       | `.git` (commit dilakukan manual oleh user)                                                                               |
-| Bonus | Deploy                                                      | Vercel + MySQL cloud _(Direncanakan — Fase 8)_                                                                                                                                                                                                                                                                                                                                                                                                        | Bagian "Deploy"                                                                                                          |
+| 8     | Kode di GitHub                                              | `github.com/Azriel-Fajar/Car-Dealer-Web` (repo ini)                                                                                                                                                                                                                                                                                                                                                                                                       | `.git` (commit dilakukan manual oleh user)                                                                               |
 
 ## Tech Stack & Alasan Pemilihan
 
@@ -239,7 +238,7 @@ Keputusan desain: `/account` dan `/dashboard` memakai `auth` + `role:` tanpa `ve
 
 - `EnsureUserIsActive`: lihat bagian Autentikasi & Session.
 - `User::isStaff()` dan `Role::isStaff()` menentukan staf (admin atau sales). Sisi klien memakai `isStaff()` di `resources/js/lib/roles.ts` dan `navItemsFor()` di `resources/js/lib/dashboard-nav.ts` untuk memfilter menu sidebar per role.
-- Policies untuk kepemilikan data (customer hanya melihat order miliknya, termasuk file bukti transfer) _(Direncanakan — Fase 4)_. Master data Fase 2 cukup dijaga middleware `role:admin` karena seluruh grup hanya untuk admin.
+- Policies untuk kepemilikan data (customer hanya melihat order miliknya, termasuk file bukti transfer) _(Direncanakan - Fase 4)_. Master data Fase 2 cukup dijaga middleware `role:admin` karena seluruh grup hanya untuk admin.
 
 ## Database
 
@@ -691,7 +690,7 @@ Hook:
 
 ## AI Car Advisor
 
-_(Sudah berjalan — Fase 6)_ Chatbot rekomendasi mobil yang menjawab hanya dari katalog database. Pipeline berlapis ada di [FLOWCHART.md](FLOWCHART.md#pipeline-ai-advisor).
+_(Sudah berjalan - Fase 6)_ Chatbot rekomendasi mobil yang menjawab hanya dari katalog database. Pipeline berlapis ada di [FLOWCHART.md](FLOWCHART.md#pipeline-ai-advisor).
 
 ### Keputusan implementasi
 
@@ -978,7 +977,7 @@ Cara menguji manual: isi `OPENAI_API_KEY` di `.env`, jalankan `composer run dev`
 
 ## Deploy
 
-_(Direncanakan — Fase 8, bonus)_ Ringkasan dari spesifikasi: Vercel bersifat serverless (filesystem tidak permanen, tidak ada MySQL bawaan).
+_(Direncanakan - Fase 8, bonus)_ Ringkasan dari spesifikasi: Vercel bersifat serverless (filesystem tidak permanen, tidak ada MySQL bawaan).
 
 - **App**: panduan resmi Vercel "Deploy Laravel on Vercel with Docker" (container function + FrankenPHP, image `php8.5`); fallback runtime komunitas `vercel-php@0.9.0`.
 - **MySQL**: TiDB Cloud Starter (kompatibel MySQL, wajib TLS) atau Railway MySQL. Saat demo ke dosen tetap memakai XAMPP dan phpMyAdmin lokal.

@@ -1,4 +1,4 @@
-# Flowchart & Diagram — AFA Motors
+# Flowchart & Diagram - AFA Motors
 
 Diagram di bawah ditulis dengan Mermaid, sehingga tampil otomatis di GitHub, dan akan diekspor ke PNG/SVG untuk laporan di Fase 7. Ini adalah draf yang diperbarui sampai Fase 4: yang sudah berjalan adalah alur autentikasi, arsitektur dasar, skema katalog dan inquiries, alur admin untuk master data mobil, serta penjelajahan guest (Beranda, Katalog, Detail, Compare, Kontak) dan sequence inquiry, sisanya adalah rencana dari spesifikasi dan akan diperbarui di akhir setiap fase. Penjelasan teknis ada di [DOKUMENTASI.md](DOKUMENTASI.md).
 

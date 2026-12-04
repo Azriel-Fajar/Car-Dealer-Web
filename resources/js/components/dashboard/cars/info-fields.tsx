@@ -168,7 +168,7 @@ export function InfoFields({
                     <div className="grid gap-2">
                         <Label>Status</Label>
                         <p className="flex min-h-9 items-center rounded-md border border-dashed border-border px-3 py-1.5 text-sm text-muted-foreground">
-                            Draft — tayangkan setelah foto & warna lengkap.
+                            Draft - tayangkan setelah foto & warna lengkap.
                         </p>
                         <input type="hidden" name="status" value="draft" />
                         <InputError message={errors.status} />

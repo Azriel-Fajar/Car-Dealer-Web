@@ -6,7 +6,7 @@ import { contact } from '@/routes';
 
 const panels = [
     {
-        label: '07 — Test Drive',
+        label: '07 - Test Drive',
         title: 'Rasakan Sendiri di Jalan',
         body: 'Pilih unit dan waktu, kami siapkan sisanya.',
         href: contact.url({ query: { service: 'test_drive' } }),

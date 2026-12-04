@@ -1,8 +1,8 @@
-# Fase 6 — AI Car Advisor
+# Fase 6 - AI Car Advisor
 
 **Goal:** Chatbot rekomendasi mobil di semua halaman publik yang menjawab hanya dari katalog database, dengan lapisan proteksi berlapis (rate limit, filter input, moderasi, prompt hardening, sanitasi keluaran, lockout, kill switch, budget token) dan halaman admin `/dashboard/ai-advisor` untuk log, statistik, kill switch, dan budget.
 
-**Spec:** `docs/superpowers/specs/2026-11-20-car-dealer-design.md` — Fase 6 row, bagian "AI Car Advisor". Global constraints fase sebelumnya tetap berlaku (no commit, PATH herd-lite, no intl, class-style tests, wayfinder regenerate, no new packages). Kode adalah sumber kebenaran bila berbeda dari spesifikasi.
+**Spec:** `docs/superpowers/specs/2026-11-20-car-dealer-design.md` - Fase 6 row, bagian "AI Car Advisor". Global constraints fase sebelumnya tetap berlaku (no commit, PATH herd-lite, no intl, class-style tests, wayfinder regenerate, no new packages). Kode adalah sumber kebenaran bila berbeda dari spesifikasi.
 
 ## Rulings
 

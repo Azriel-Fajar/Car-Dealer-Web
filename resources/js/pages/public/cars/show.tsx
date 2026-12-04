@@ -412,7 +412,7 @@ function StatsBand({ car }: { car: CarDetail }) {
     const stats = [
         {
             label: '0–100 km/j',
-            value: car.accel_0_100 ? String(Number(car.accel_0_100)) : '—',
+            value: car.accel_0_100 ? String(Number(car.accel_0_100)) : '-',
             unit: car.accel_0_100 ? 'detik' : '',
         },
         { label: 'Tenaga', value: number.format(car.power_hp), unit: 'hp' },
@@ -598,7 +598,7 @@ function Gallery({ car }: { car: CarDetail }) {
                         >
                             <CarPhoto
                                 src={image.url}
-                                alt={`${alt} — foto ${i + 1}`}
+                                alt={`${alt} - foto ${i + 1}`}
                                 index={i + 1}
                                 brand={car.brand.name}
                                 className="rounded-lg"
@@ -710,7 +710,7 @@ function SpecTable({ car }: { car: CarDetail }) {
         ['Torsi', `${number.format(car.torque_nm)} Nm`],
         [
             '0–100 km/j',
-            car.accel_0_100 ? `${Number(car.accel_0_100)} detik` : '—',
+            car.accel_0_100 ? `${Number(car.accel_0_100)} detik` : '-',
         ],
         ['Kecepatan maks', `${number.format(car.top_speed)} km/j`],
         ...(car.range_km

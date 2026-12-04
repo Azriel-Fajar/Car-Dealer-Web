@@ -269,7 +269,7 @@ export default function OrderShow({
                                     </Row>
                                     <Row label="Telepon">
                                         <span className="font-mono">
-                                            {order.customer.phone ?? '—'}
+                                            {order.customer.phone ?? '-'}
                                         </span>
                                     </Row>
                                 </dl>

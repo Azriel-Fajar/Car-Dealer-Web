@@ -1,14 +1,14 @@
-# Fase 3 — Situs Publik Implementation Plan
+# Fase 3 - Situs Publik Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Let a guest explore the whole dealer from the dark public site — animated Home fed by real catalog data, Katalog with filters/sort/compare tray, Detail with gallery/hotspots/credit simulator, Compare, and Kontak with showroom map and an inquiry form.
+**Goal:** Let a guest explore the whole dealer from the dark public site - animated Home fed by real catalog data, Katalog with filters/sort/compare tray, Detail with gallery/hotspots/credit simulator, Compare, and Kontak with showroom map and an inquiry form.
 
 **Architecture:** Read-only public controllers under `App\Http\Controllers\Public\` render Inertia pages under `resources/js/pages/public/`. Catalog data leaves the server only through two API resources (`CarCardResource`, `CarDetailResource`) so every page shows the same card shape. Credit math lives in `App\Services\CreditSimulator` with an identical TS mirror in `resources/js/lib/pricing.ts` (server is the source of truth; the mirror powers the live slider). All motion goes through the existing `resources/js/lib/motion/` hooks. The only write path is `POST /contact` (inquiries), guarded by a honeypot and a rate limiter.
 
 **Tech Stack:** Laravel 13 / PHP 8.5 (no intl), Inertia 3, React 19, TypeScript, Tailwind 4, shadcn/ui, Wayfinder (`--with-form`), Lenis + GSAP (ScrollTrigger, SplitText) + Motion, Leaflet (new), Pest (class-style tests), Vite+ (`vp`).
 
-**Spec:** `docs/superpowers/specs/2026-11-20-car-dealer-design.md` — sections "Halaman & desain → Bahasa desain, Publik, Sistem animasi, Aset gambar", "Fitur tambahan", "Keamanan aplikasi", "Database → inquiries", Fase 3 row of "Fase implementasi". Previous plans (style, existing pieces): `docs/superpowers/plans/2026-11-21-fase-1-foundation.md`, `docs/superpowers/plans/2026-11-23-fase-2-katalog.md`.
+**Spec:** `docs/superpowers/specs/2026-11-20-car-dealer-design.md` - sections "Halaman & desain → Bahasa desain, Publik, Sistem animasi, Aset gambar", "Fitur tambahan", "Keamanan aplikasi", "Database → inquiries", Fase 3 row of "Fase implementasi". Previous plans (style, existing pieces): `docs/superpowers/plans/2026-11-21-fase-1-foundation.md`, `docs/superpowers/plans/2026-11-23-fase-2-katalog.md`.
 
 ## Global Constraints
 
@@ -39,7 +39,7 @@
 ## Rulings (spec silent or in tension)
 
 - **Public visibility.** Catalog, Home and Similar lists show `status = published` only. Detail and Compare also accept `sold_out` (shown with a "Terjual" label and no Test Drive CTA). Draft and soft-deleted cars → 404 / omitted. Implemented once as `Car::scopeVisible(Builder $q)` (published + sold_out) and `Car::scopePublished(Builder $q)`.
-- **Seed photos.** No downloads (spec allows, but downloading needs the user's go-ahead). Every image slot falls back to `<CarPhoto>`'s placeholder (brand wordmark, index number, ember glow — same language as the Fase 1 highlight card). Real photos come from the dashboard. The Home hero keeps the Fase 1 gradient composition (no hero video in this phase).
+- **Seed photos.** No downloads (spec allows, but downloading needs the user's go-ahead). Every image slot falls back to `<CarPhoto>`'s placeholder (brand wordmark, index number, ember glow - same language as the Fase 1 highlight card). Real photos come from the dashboard. The Home hero keeps the Fase 1 gradient composition (no hero video in this phase).
 - **Credit formula (flat).** `dp = round(price × dp% / 100)`, `principal = price − dp`, `interest = round(principal × rate × tenor / 12)`, `monthly = ceil((principal + interest) / tenor)`, `total = dp + principal + interest`. Rate/DP/tenor from `config('dealer.credit')`. Card "mulai" installment uses the first DP option (20 %) and the last tenor (60). Fixture both sides must reproduce: price 485 000 000, DP 30 %, tenor 36, rate 0.05 → dp 145 500 000, principal 339 500 000, interest 50 925 000, monthly 10 845 139, total 535 925 000.
 - **Price meter.** Per category, median `base_price` of published cars. `price ≤ 0.9 × median` → `great` ("Great deal"), `≤ 1.1 × median` → `fair` ("Fair price"), else `null` (no meter). Categories with fewer than 3 published cars → `null`. Labels stay English as in the spec.
 - **Catalog query params:** `q` (name or brand name, `like`), `brand` and `category` (comma-separated slugs), `fuel`, `transmission` (single enum value), `price_min`, `price_max` (non-negative integers, rupiah), `sort` ∈ `latest` (default, newest `created_at`) | `price_asc` | `price_desc` | `year_desc`, `view` ∈ `grid` (default) | `list`, `page`. 12 per page, `->withQueryString()`. Invalid values are dropped (normalised in `CatalogFilters`), never a validation redirect.
@@ -47,7 +47,7 @@
 - **CTAs not yet backed by routes.** Configure (Fase 4) and Wishlist ♡ (Fase 4) are not rendered in this phase. "Jadwalkan Test Drive" links to `/contact?car={slug}&service=test_drive` until Fase 5 adds booking.
 - **Inquiries.** New table per spec (`name`, `email`, `phone` nullable, `service`, `message`, `status` default `new`, `handled_by` nullable FK users `nullOnDelete`, timestamps). New enums `InquiryService` (`buy` Pembelian, `credit` Kredit, `trade_in` Servis & Trade-in, `test_drive` Test Drive, `other` Lainnya) and `InquiryStatus` (`new` Baru, `replied` Dibalas), both with `HasOptions`. `status`/`handled_by` are non-fillable. Staff management is Fase 5.
 - **Inquiry protection.** Honeypot input `website` (visually hidden, `tabindex=-1`, `autocomplete=off`): when filled, respond exactly like success and store nothing. Rate limiter `inquiries`: 3/minute and 20/day per IP; when exceeded, redirect back with error toast "Terlalu banyak pesan terkirim. Coba lagi nanti." (no 429 page). Turnstile is Fase 6.
-- **Map.** Vanilla Leaflet + OpenStreetMap tiles (`https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png`, attribution required), markers via `L.divIcon` (ember dot — avoids Vite's broken default icon paths), `scrollWheelZoom: false`. No CSP exists, so no header change is needed.
+- **Map.** Vanilla Leaflet + OpenStreetMap tiles (`https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png`, attribution required), markers via `L.divIcon` (ember dot - avoids Vite's broken default icon paths), `scrollWheelZoom: false`. No CSP exists, so no header change is needed.
 - **Fase 1/2 carry-overs** fold into Task 1: nullable `auth.user` + `useAuthUser()`, guarded scroll reset, and clearing hotspots when the cover changes (they are relative to the cover; markers on a different photo would mislead the public detail page).
 - **Car slugs stay stable** when a brand is renamed (public URLs must not break); document this in Task 9.
 
@@ -77,7 +77,7 @@
 - Produces: `shouldResetScroll(prev: URL, next: URL, visit: { preserveScroll: boolean; isHistory: boolean; isPartial: boolean }): boolean`.
 
 - [ ] **Step 1:** Change `Auth.user` to `User | null`, add `useAuthUser()`, fix every call site `npm run types:check` reports (guest-aware branches, not non-null assertions).
-- [ ] **Step 2:** Write `scroll-reset.test.ts`: returns `true` for a new pathname via normal visit; `false` when only the query string changes (catalog filters/pagination keep position — `preserveScroll` covers explicit cases); `false` for `isHistory`, `isPartial`, or `preserveScroll`. Run → FAIL. Implement → PASS.
+- [ ] **Step 2:** Write `scroll-reset.test.ts`: returns `true` for a new pathname via normal visit; `false` when only the query string changes (catalog filters/pagination keep position - `preserveScroll` covers explicit cases); `false` for `isHistory`, `isPartial`, or `preserveScroll`. Run → FAIL. Implement → PASS.
 - [ ] **Step 3:** Use `shouldResetScroll` in `useLenis`'s navigate listener (track the previous URL; detect history visits via a `popstate` flag and partial reloads via the visit's `only`/`except`).
 - [ ] **Step 4:** Tests in `CarMediaTest`: `test_setting_a_new_cover_clears_hotspots` (car with 2 images + 2 hotspots → `cover` on the other image → `hotspots` null, toast contains "Hotspot dihapus"), `test_deleting_the_cover_clears_hotspots`, `test_deleting_a_non_cover_image_keeps_hotspots`. RED → implement in `CarImageController::cover` / `destroy` (only when the cover actually changes) → GREEN.
 - [ ] **Step 5:** Green list.
@@ -90,7 +90,7 @@
 - Produces: `CreditSimulator::simulate(int $price, int $dpPercent, int $tenorMonths): array{down_payment: int, principal: int, interest: int, monthly_installment: int, total_payment: int}` (rate from config) and `CreditSimulator::startingMonthly(int $price): int` (first DP, last tenor).
 - Produces: `PriceMeter::medians(): array<int, int>` (category_id ⇒ median of published prices, only categories with ≥ 3) and `PriceMeter::rate(int $price, ?int $median): ?string` (`'great'|'fair'|null`).
 - Produces: `Car::scopePublished`, `Car::scopeVisible`.
-- Produces: `CarCardResource` (pass medians via `CarCardResource::collection($cars)->additional(...)` or a static setter — implementer's choice, documented in the class) emitting TS type `CarCard` in `types/catalog.ts`:
+- Produces: `CarCardResource` (pass medians via `CarCardResource::collection($cars)->additional(...)` or a static setter - implementer's choice, documented in the class) emitting TS type `CarCard` in `types/catalog.ts`:
   `{ id; slug; name; year; brand: {name, slug}; category: {name, slug}; badge: {value, label} | null; status: 'published' | 'sold_out'; cover_url: string | null; mileage_km; transmission: {value, label}; fuel_type: {value, label}; accel_0_100: string | null; power_hp; engine: string; range_km: number | null; base_price; monthly_installment; price_meter: 'great' | 'fair' | null; showroom_city: string | null }`.
 - Produces: `CarDetailResource` = `CarCard` + `{ description; torque_nm; top_speed; seats; condition: {value, label}; stock; images: {id, url}[]; colors: {id, name, hex, image_url, price_delta}[]; hotspots: {x, y, title, description}[]; showroom: {name, city, address, phone} | null }` as TS `CarDetail`.
 - Produces: `simulateCredit(price: number, dpPercent: number, tenorMonths: number, rate: number): CreditResult` (same keys camelCased: `downPayment, principal, interest, monthlyInstallment, totalPayment`).
@@ -98,7 +98,7 @@
 - [ ] **Step 1:** PHP tests: the Rulings fixture (exact five numbers); DP 50 / tenor 12 on 100 000 000 (dp 50 000 000, interest 2 500 000, monthly 4 375 000); `startingMonthly(485_000_000)` equals `simulate(…, 20, 60)['monthly_installment']`; `PriceMeter::rate` boundaries (0.9×, 1.1×, null median); `medians()` ignores drafts and categories with < 3 cars; `Car::visible()` excludes draft and trashed, includes sold_out. RED.
 - [ ] **Step 2:** Implement until GREEN.
 - [ ] **Step 3:** `pricing.test.ts` with the same fixture and the DP 50 case → RED → implement → GREEN.
-- [ ] **Step 4:** Resources + TS types. `engine` column is `''` when empty — emit it unchanged; the UI chooses Range for electric cars. Eager-load `brand`, `category`, `showroom`, `cover` wherever cards are built (no N+1).
+- [ ] **Step 4:** Resources + TS types. `engine` column is `''` when empty - emit it unchanged; the UI chooses Range for electric cars. Eager-load `brand`, `category`, `showroom`, `cover` wherever cards are built (no N+1).
 - [ ] **Step 5:** Green list.
 
 ### Task 3: Katalog `/cars` (filters, sort, grid/list, card, compare tray)
@@ -173,7 +173,7 @@
 **Files:** Create `resources/js/components/public/{page-transition,cursor-follower}.tsx`, `resources/js/lib/motion/magnetic.ts`. Modify `resources/js/layouts/public-layout.tsx`.
 
 **Interfaces:**
-- Produces: `<PageTransition />` (curtain wipe with Motion on Inertia `start`/`finish` between public pages only; skipped for partial reloads, preserveState visits and reduced motion); `<CursorFollower />` (shows "Lihat" over elements with `data-cursor="view"` — car cards; desktop fine-pointer only); `magnetic(el: HTMLElement, strength?: number): () => void` applied to primary CTAs via `data-magnetic`.
+- Produces: `<PageTransition />` (curtain wipe with Motion on Inertia `start`/`finish` between public pages only; skipped for partial reloads, preserveState visits and reduced motion); `<CursorFollower />` (shows "Lihat" over elements with `data-cursor="view"` - car cards; desktop fine-pointer only); `magnetic(el: HTMLElement, strength?: number): () => void` applied to primary CTAs via `data-magnetic`.
 
 - [ ] **Step 1:** Implement; mark car cards `data-cursor="view"` and the hero/CTA buttons `data-magnetic`.
 - [ ] **Step 2:** Browser: navigate Home → Katalog → Detail → back; filter on Katalog shows no curtain; touch emulation (375 preset) shows no cursor; reduced motion shows no curtain. No console errors. Green list.
