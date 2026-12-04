@@ -45,6 +45,8 @@ Aplikasi web dealer mobil lengkap berbasis **Laravel 13**, **Inertia + React 19 
 | Sales    | `sales@afamotors.test`    | `password` | `/dashboard`           |
 | Customer | `customer@afamotors.test` | `password` | `/account`             |
 
+`php artisan migrate --seed` juga mengisi data contoh (8 customer `*@demo.afamotors.test`, test drive, pesanan, dan pesan masuk) lewat `DemoDataSeeder`. Detail di [docs/DOKUMENTASI.md](docs/DOKUMENTASI.md).
+
 ## Dokumentasi Lengkap
 
 - [Dokumentasi Teknis (`docs/DOKUMENTASI.md`)](docs/DOKUMENTASI.md) - pemetaan syarat tugas, arsitektur, ERD, matriks role, workflow bisnis, daftar route, sistem animasi, keamanan, testing, dan troubleshooting.

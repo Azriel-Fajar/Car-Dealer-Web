@@ -97,7 +97,7 @@ php artisan storage:link
 composer run dev
 ```
 
-`php artisan db:seed` membuat akun demo (`DemoUserSeeder`) dan katalog (`CatalogSeeder`: 6 kategori, 7 brand, 3 showroom, 9 mobil `published` dengan warna dan opsi, serta 1 mobil `draft`). Seeder idempoten dan **tidak membuat file gambar**: mobil seed tampil dengan placeholder siluet sampai foto diunggah lewat dashboard. `php artisan storage:link` wajib agar upload di disk `public` bisa diakses lewat `/storage`. Untuk mengosongkan lalu mengisi ulang database dev: `php artisan migrate:fresh --seed`.
+`php artisan db:seed` membuat akun demo (`DemoUserSeeder`), katalog (`CatalogSeeder`: 6 kategori, 7 brand, 3 showroom, 9 mobil `published` dengan warna dan opsi, serta 1 mobil `draft`), dan data contoh customer, test drive, pesanan, dan pesan masuk (`DemoDataSeeder`, lihat bagian 4). Seeder idempoten dan **tidak membuat file gambar**: mobil seed tampil dengan placeholder siluet sampai foto diunggah lewat dashboard. `php artisan storage:link` wajib agar upload di disk `public` bisa diakses lewat `/storage`. Untuk mengosongkan lalu mengisi ulang database dev: `php artisan migrate:fresh --seed`.
 
 **Batas unggahan PHP.** Validasi aplikasi menerima foto sampai 4 MB per file dan 10 file per unggahan, tetapi bawaan `php.ini` (herd-lite: `upload_max_filesize=2M`, `post_max_size=8M`; XAMPP serupa) lebih kecil, sehingga foto 3 MB gagal dengan pesan menyesatkan dan beberapa foto sekaligus ditolak 413. Ubah di `php.ini` herd-lite (`~/.config/herd-lite/bin/php.ini`) dan XAMPP (`C:\xampp\php\php.ini`), lalu restart server:
 
@@ -121,6 +121,20 @@ Dibuat oleh `Database\Seeders\DemoUserSeeder` (idempoten, dipanggil dari `Databa
 | customer | Customer Demo | `customer@afamotors.test` | `password` | `/account`   |
 
 Akun ini hanya untuk pengembangan lokal dan harus dihapus atau diganti sebelum deploy.
+
+#### Data contoh (`DemoDataSeeder`)
+
+`Database\Seeders\DemoDataSeeder` (dipanggil dari `DatabaseSeeder` setelah `CatalogSeeder`) mengisi dashboard dengan data contoh agar daftar, filter, dan laporan tidak kosong:
+
+| Data            | Jumlah | Isi                                                                                                         |
+| --------------- | ------ | ----------------------------------------------------------------------------------------------------------- |
+| Customer        | 8      | `*@demo.afamotors.test` (mis. `budi.santoso@demo.afamotors.test`), password `password`                      |
+| Test drive      | 8      | Semua status (`requested`, `confirmed`, `completed`, `cancelled`), jadwal lampau dan mendatang               |
+| Pesanan         | 7      | Semua status `OrderStatus`, tunai dan kredit, lengkap dengan riwayat status                                  |
+| Pembayaran      | 5      | Booking fee `submitted` atau `approved`; `proof_path` hanya placeholder `payments/test.jpg` (file tidak ada) |
+| Pesan masuk     | 8      | Semua `InquiryService`, status `new` dan `replied`, tanggal bervariasi                                       |
+
+Seeder ini hanya berjalan sekali: dilewati bila user `budi.santoso@demo.afamotors.test` sudah ada. Jalankan terpisah dengan `php artisan db:seed --class=DemoDataSeeder` (butuh katalog dan akun demo sudah ada). Untuk mengulang, hapus user `*@demo.afamotors.test` lalu seed ulang, atau `php artisan migrate:fresh --seed`.
 
 ## Struktur Folder & Arsitektur
 
